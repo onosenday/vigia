@@ -90,3 +90,33 @@ def test_envoltorio_powershell(tmp_path: Path) -> None:
     assert tarea("nueva", str(tmp_path / "mal.ps1")) == 3
     assert _valores(textfile / "nueva.prom") == {"vigia_tarea_ultimo_resultado": "1"}
     assert sorted(p.name for p in textfile.iterdir()) == ["nueva.prom", "prueba.prom"]
+
+
+@pytest.mark.skipif(shutil.which("pwsh") is None, reason="sin PowerShell (pwsh)")
+def test_envoltorio_powershell_pasa_los_argumentos_tal_cual(tmp_path: Path) -> None:
+    """Sin argumentos no llega ninguno vacío, y uno solo no se parte en caracteres."""
+    script = _envoltorio_ps(tmp_path)
+    textfile = tmp_path / "textfile"
+    textfile.mkdir()
+    salida = tmp_path / "args.txt"
+    eco = "param([string]$Ruta = 'defecto', [switch]$Seco)\n"
+    eco += f"Set-Content -LiteralPath '{salida}' -Value \"$($args.Count)|$Ruta|$Seco\"\n"
+    (tmp_path / "eco.ps1").write_text(eco, encoding="utf-8")
+    env = {"PATH": "/usr/bin:/bin:/snap/bin", "HOME": str(tmp_path), "VIGIA_TEXTFILE_DIR": str(textfile)}
+
+    def tarea(*extra: str) -> str:
+        cmd = [
+            "pwsh",
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            str(script),
+            "eco",
+            str(tmp_path / "eco.ps1"),
+        ]
+        assert subprocess.run([*cmd, *extra], env=env, capture_output=True).returncode == 0
+        return salida.read_text(encoding="utf-8").strip()
+
+    assert tarea() == "0|defecto|False"
+    assert tarea("D:\\copias") == "0|D:\\copias|False"
+    assert tarea("D:\\copias", "-Seco") == "0|D:\\copias|True"

@@ -88,7 +88,8 @@ Si el exporter se instaló con otra carpeta (`--collector.textfile.directories`)
 ```powershell
 # vigia-tarea.ps1. uso: vigia-tarea.ps1 <tarea> <programa o script> [argumentos…]   (como SYSTEM)
 # VIGIA_TEXTFILE_DIR cambia la carpeta (por defecto, la del colector textfile de windows_exporter)
-$tarea, $orden, $resto = $args
+$tarea = $args[0]; $orden = $args[1]
+$resto = @($args | Select-Object -Skip 2)   # siempre array: sin argumentos, ninguno; uno, entero
 $dir = if ($env:VIGIA_TEXTFILE_DIR) { $env:VIGIA_TEXTFILE_DIR } else { "$env:ProgramFiles\windows_exporter\textfile_inputs" }
 $f = Join-Path $dir "$tarea.prom"
 $exito = 'vigia_tarea_ultimo_exito_timestamp_seconds'
