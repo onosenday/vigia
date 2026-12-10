@@ -47,6 +47,12 @@
    "tipo": "windows"
   },
   {
+   "id": "dc1",
+   "nombre": "dc1",
+   "ip": "10.99.0.31",
+   "tipo": "windows"
+  },
+  {
    "id": "impresora1",
    "nombre": "Impresora planta 1",
    "ip": "10.99.0.40",

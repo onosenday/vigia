@@ -334,6 +334,117 @@ groups:
       gravedad: warning
       categoria: incidencia
     isPaused: false
+  - uid: vigia-bloqueos-cuenta
+    title: Bloqueos de cuenta
+    condition: B
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: (sum by (nombre) (increase(vigia_seguridad_eventos_total{job="windows", nombre="dc1", evento=~"4740"}[15m]))
+          > 3)
+        instant: true
+        range: false
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: '{{ index .Labels "nombre" }}: demasiados bloqueos de cuenta (4740) en la ventana{{ with .Values.A }} ({{ printf
+        "%.0f" .Value }}){{ end }}'
+    labels:
+      vigia: si
+      gravedad: critical
+      categoria: incidencia
+    isPaused: false
+  - uid: vigia-fallos-credenciales
+    title: Fallos de credenciales
+    condition: B
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: (sum by (nombre) (increase(vigia_seguridad_eventos_total{job="windows", nombre="dc1", evento=~"4625|4771|4776"}[15m]))
+          > 50)
+        instant: true
+        range: false
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    annotations:
+      summary: '{{ index .Labels "nombre" }}: demasiados fallos de credenciales (4625/4771/4776) en la ventana{{ with .Values.A
+        }} ({{ printf "%.0f" .Value }}){{ end }}'
+    labels:
+      vigia: si
+      gravedad: warning
+      categoria: incidencia
+    isPaused: false
+  - uid: vigia-eventos-seguridad-sin-datos
+    title: Eventos de seguridad sin datos
+    condition: B
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: ((time() - max by (nombre) (vigia_seguridad_lectura_timestamp_seconds{job="windows", nombre="dc1"})) / 60 >
+          30) or absent(vigia_seguridad_lectura_timestamp_seconds{job="windows", nombre="dc1"})
+        instant: true
+        range: false
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    annotations:
+      summary: '{{ index .Labels "nombre" }}: el script de eventos de seguridad no ha leído en los últimos 30 min (¿tarea
+        programada? ¿textfile activo?)'
+    labels:
+      vigia: si
+      gravedad: warning
+      categoria: incidencia
+    isPaused: false
   - uid: vigia-soporte-caducado
     title: Sistema sin soporte
     condition: B

@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 import yaml
 
-from vigia import ciclos, tareas
+from vigia import ciclos, eventos, tareas
 from vigia.model import Site
 from vigia.render import Raw, dump_yaml
 
@@ -47,6 +47,9 @@ CLASIFICACION: dict[str, tuple[Gravedad, Categoria]] = {
     "vigia-tarea-retrasada": ("warning", "incidencia"),
     "vigia-tarea-error": ("warning", "incidencia"),
     "vigia-tarea-sin-datos": ("warning", "incidencia"),
+    "vigia-bloqueos-cuenta": ("critical", "incidencia"),
+    "vigia-fallos-credenciales": ("warning", "incidencia"),
+    "vigia-eventos-seguridad-sin-datos": ("warning", "incidencia"),
     "vigia-certificado": ("warning", "mantenimiento"),
     "vigia-disco": ("warning", "mantenimiento"),
     "vigia-consumible": ("warning", "mantenimiento"),
@@ -175,6 +178,8 @@ def rules(s: Site) -> list[dict[str, Any]]:
         out += printer_rules(s)
     if s.tareas:
         out += task_rules(s)
+    if eventos.hosts(s):
+        out += security_event_rules(s)
     if ciclos.hay_versiones(s):
         out += support_rules(s)
     if s.modulos.updates_exporter.activo:
@@ -292,6 +297,42 @@ def task_rules(s: Site) -> list[dict[str, Any]]:
             0,
             "1h",
             tarea + " no tiene ninguna ejecución correcta registrada (¿script instalado? ¿textfile activo?)",
+        ),
+    ]
+
+
+def security_event_rules(s: Site) -> list[dict[str, Any]]:
+    """Eventos de seguridad de los controladores de dominio (docs/eventos-seguridad.md)."""
+    recuento = '{{ with .Values.A }} ({{ printf "%.0f" .Value }}){{ end }}'
+    return [
+        _rule(
+            "vigia-bloqueos-cuenta",
+            "Bloqueos de cuenta",
+            eventos.bloqueos_excedidos(s),
+            "gt",
+            0,
+            "0s",
+            '{{ index .Labels "nombre" }}: demasiados bloqueos de cuenta (4740) en la ventana' + recuento,
+        ),
+        _rule(
+            "vigia-fallos-credenciales",
+            "Fallos de credenciales",
+            eventos.fallos_excedidos(s),
+            "gt",
+            0,
+            "0s",
+            '{{ index .Labels "nombre" }}: demasiados fallos de credenciales (4625/4771/4776) en la ventana'
+            + recuento,
+        ),
+        _rule(
+            "vigia-eventos-seguridad-sin-datos",
+            "Eventos de seguridad sin datos",
+            eventos.sin_lectura(s),
+            "gt",
+            0,
+            "10m",
+            '{{ index .Labels "nombre" }}: el script de eventos de seguridad no ha leído en los últimos '
+            f"{eventos.SIN_DATOS_MIN} min (¿tarea programada? ¿textfile activo?)",
         ),
     ]
 

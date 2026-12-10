@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from vigia import eventos
 from vigia.dashboards.base import PCT, RED_GREEN, TEMP, UPDOWN, Panel, order_series, panel, row
 from vigia.model import DeviceType, Site
 
@@ -313,6 +314,14 @@ def windows(s: Site, m: Brand) -> dict[str, Any] | None:
         ),
     ]
     order_series(panels, {2, 3, 4, 11, 12}, "windows", "nombre", items)
+    if eventos.hosts(s):
+        # cada DC con su ventana (eventos_seguridad.ventana_min), la misma que usan las alertas; ya van
+        # por host y en el orden del sitio, así que no pasan por order_series
+        panels += [
+            row(20, "Eventos de seguridad (controladores de dominio)", 16),
+            panel(21, "Bloqueos de cuenta en la ventana", "timeseries", eventos.bloqueos(s), 0, 17, 12, 8),
+            panel(22, "Fallos de credenciales en la ventana", "timeseries", eventos.fallos(s), 12, 17, 12, 8),
+        ]
     return m.dash("windows", "Equipos Windows", panels)
 
 

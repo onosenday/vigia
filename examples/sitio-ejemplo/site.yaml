@@ -63,6 +63,14 @@ hosts:
     tipo: windows
     ip: 10.99.0.30
     windows_exporter: {puerto: 9182, gestion: externo}
+  - id: dc1
+    tipo: windows
+    ip: 10.99.0.31
+    windows_exporter:
+      puerto: 9182
+      gestion: externo
+      textfile: true
+      eventos_seguridad: {bloqueos_max: 3, fallos_max: 50, ventana_min: 15}
   - id: impresora1
     nombre: Impresora planta 1
     tipo: impresora

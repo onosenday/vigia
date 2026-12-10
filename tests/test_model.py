@@ -257,3 +257,33 @@ def test_servicio_tcp_con_url(example_data: dict[str, Any]) -> None:
 def test_servicio_host_puerto_sin_modulo(example_data: dict[str, Any]) -> None:
     example_data["servicios"].append({"url": "10.99.0.11:445", "nombre": "Samba", "host": "nodo2"})
     _assert_invalid(example_data, "host:puerto necesita un módulo TCP")
+
+
+def _eventos(d: dict[str, Any]) -> dict[str, Any]:
+    dc = next(h for h in d["hosts"] if h["id"] == "dc1")
+    we: dict[str, Any] = dc["windows_exporter"]
+    return we
+
+
+def test_eventos_seguridad_por_defecto(example_data: dict[str, Any]) -> None:
+    _eventos(example_data)["eventos_seguridad"] = {}
+    we = _validate(example_data).get_host("dc1").windows_exporter
+    assert we and we.eventos_seguridad
+    e = we.eventos_seguridad
+    assert (e.bloqueos_max, e.fallos_max, e.ventana_min) == (3, 50, 15)
+
+
+def test_eventos_seguridad_necesitan_textfile(example_data: dict[str, Any]) -> None:
+    _eventos(example_data)["textfile"] = False
+    _assert_invalid(example_data, "eventos_seguridad necesita textfile: true")
+
+
+@pytest.mark.parametrize(("campo", "valor"), [("ventana_min", 5), ("ventana_min", 1441), ("fallos_max", -1)])
+def test_eventos_seguridad_fuera_de_rango(example_data: dict[str, Any], campo: str, valor: int) -> None:
+    _eventos(example_data)["eventos_seguridad"][campo] = valor
+    _assert_invalid(example_data, campo)
+
+
+def test_eventos_seguridad_campo_desconocido(example_data: dict[str, Any]) -> None:
+    _eventos(example_data)["eventos_seguridad"]["umbral"] = 1
+    _assert_invalid(example_data, "umbral")

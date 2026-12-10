@@ -42,6 +42,9 @@ def test_reglas_del_ejemplo(example_data: dict[str, Any]) -> None:
         "vigia-tarea-retrasada",
         "vigia-tarea-error",
         "vigia-tarea-sin-datos",
+        "vigia-bloqueos-cuenta",
+        "vigia-fallos-credenciales",
+        "vigia-eventos-seguridad-sin-datos",
         "vigia-soporte-caducado",
         "vigia-soporte-caduca",
         "vigia-version-mayor",
@@ -194,6 +197,58 @@ def test_reglas_de_tareas_en_dos_hosts(example_data: dict[str, Any]) -> None:
 def test_sin_tareas_no_hay_reglas_de_tareas(example_data: dict[str, Any]) -> None:
     example_data["tareas"] = []
     assert not any(uid.startswith("vigia-tarea") for uid in _rules(_build(example_data)))
+
+
+def _dc(d: dict[str, Any], id_: str = "dc1") -> dict[str, Any]:
+    return next(h for h in d["hosts"] if h["id"] == id_)
+
+
+def test_reglas_de_eventos_de_seguridad(example_data: dict[str, Any]) -> None:
+    d = example_data
+    d["hosts"].append(
+        {
+            "id": "dc2",
+            "nombre": "DC 2",
+            "tipo": "windows",
+            "ip": "10.99.0.32",
+            "windows_exporter": {
+                "puerto": 9182,
+                "gestion": "externo",
+                "textfile": True,
+                "eventos_seguridad": {"bloqueos_max": 0, "fallos_max": 10, "ventana_min": 60},
+            },
+        }
+    )
+    rules = _rules(_build(d))
+    bloqueos = rules["vigia-bloqueos-cuenta"]["data"][0]["model"]["expr"]
+    assert bloqueos == (
+        '(sum by (nombre) (increase(vigia_seguridad_eventos_total{job="windows", nombre="dc1", '
+        'evento=~"4740"}[15m])) > 3) or '
+        '(sum by (nombre) (increase(vigia_seguridad_eventos_total{job="windows", nombre="DC 2", '
+        'evento=~"4740"}[60m])) > 0)'
+    )
+    fallos = rules["vigia-fallos-credenciales"]["data"][0]["model"]["expr"]
+    assert fallos.count('evento=~"4625|4771|4776"') == 2
+    assert "[15m])) > 50)" in fallos and "[60m])) > 10)" in fallos
+    for uid in ("vigia-bloqueos-cuenta", "vigia-fallos-credenciales"):
+        assert rules[uid]["data"][1]["model"]["conditions"][0]["evaluator"] == {"type": "gt", "params": [0]}
+        assert 'printf "%.0f" .Value' in rules[uid]["annotations"]["summary"]
+    assert rules["vigia-bloqueos-cuenta"]["labels"]["gravedad"] == "critical"
+    sin = rules["vigia-eventos-seguridad-sin-datos"]
+    assert sin["for"] == "10m"
+    expr = sin["data"][0]["model"]["expr"]
+    assert expr.count("absent(vigia_seguridad_lectura_timestamp_seconds{") == 2
+    assert "/ 60 > 30)" in expr
+
+
+def test_sin_eventos_de_seguridad_no_hay_sus_reglas(example_data: dict[str, Any]) -> None:
+    del _dc(example_data)["windows_exporter"]["eventos_seguridad"]
+    rules = _rules(_build(example_data))
+    assert not {
+        "vigia-bloqueos-cuenta",
+        "vigia-fallos-credenciales",
+        "vigia-eventos-seguridad-sin-datos",
+    } & set(rules)
 
 
 def test_todas_las_reglas_llevan_gravedad_y_categoria(example_data: dict[str, Any]) -> None:

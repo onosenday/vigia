@@ -4,3 +4,7 @@
   - 10.99.0.30:9182
   labels:
     nombre: puesto1
+- targets:
+  - 10.99.0.31:9182
+  labels:
+    nombre: dc1

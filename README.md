@@ -36,6 +36,9 @@ solo con sondas salientes ([docs/externos.md](docs/externos.md)).
 
 Tareas programadas (copias de seguridad…) por el textfile de node_exporter: [docs/tareas.md](docs/tareas.md).
 
+Bloqueos de cuenta y fallos de credenciales en los controladores de dominio:
+[docs/eventos-seguridad.md](docs/eventos-seguridad.md).
+
 Alertas con la marca del sitio por Telegram y correo (caído, certificado, disco, exporter): ver
 [docs/alertas.md](docs/alertas.md).
 

@@ -52,6 +52,17 @@
      "legendFormat": "puesto1",
      "instant": true,
      "range": false
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "100 * (1 - avg by (nombre) (rate(windows_cpu_time_total{job=\"windows\",nombre=\"dc1\",mode=\"idle\"}[5m])))",
+     "legendFormat": "dc1",
+     "instant": true,
+     "range": false
     }
    ],
    "fieldConfig": {
@@ -112,6 +123,17 @@
      "legendFormat": "puesto1",
      "instant": true,
      "range": false
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "100 * (1 - windows_memory_available_bytes{job=\"windows\",nombre=\"dc1\"} / windows_memory_physical_total_bytes{job=\"windows\",nombre=\"dc1\"})",
+     "legendFormat": "dc1",
+     "instant": true,
+     "range": false
     }
    ],
    "fieldConfig": {
@@ -170,6 +192,17 @@
      },
      "expr": "max by (nombre) (100 * (1 - windows_logical_disk_free_bytes{job=\"windows\",nombre=\"puesto1\"} / windows_logical_disk_size_bytes{job=\"windows\",nombre=\"puesto1\"}))",
      "legendFormat": "puesto1",
+     "instant": true,
+     "range": false
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max by (nombre) (100 * (1 - windows_logical_disk_free_bytes{job=\"windows\",nombre=\"dc1\"} / windows_logical_disk_size_bytes{job=\"windows\",nombre=\"dc1\"}))",
+     "legendFormat": "dc1",
      "instant": true,
      "range": false
     }
@@ -245,6 +278,17 @@
      "legendFormat": "puesto1",
      "instant": false,
      "range": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "100 * (1 - avg by (nombre) (rate(windows_cpu_time_total{job=\"windows\",nombre=\"dc1\",mode=\"idle\"}[5m])))",
+     "legendFormat": "dc1",
+     "instant": false,
+     "range": true
     }
    ],
    "fieldConfig": {
@@ -281,6 +325,18 @@
      "instant": true,
      "range": false,
      "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "windows_logical_disk_free_bytes{job=\"windows\",nombre=\"dc1\"}",
+     "legendFormat": "dc1",
+     "instant": true,
+     "range": false,
+     "format": "table"
     }
    ],
    "fieldConfig": {
@@ -312,6 +368,85 @@
      }
     }
    ]
+  },
+  {
+   "id": 20,
+   "type": "row",
+   "title": "Eventos de seguridad (controladores de dominio)",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 21,
+   "title": "Bloqueos de cuenta en la ventana",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (nombre) (increase(vigia_seguridad_eventos_total{job=\"windows\", nombre=\"dc1\", evento=~\"4740\"}[15m]))",
+     "legendFormat": "{{nombre}}",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 22,
+   "title": "Fallos de credenciales en la ventana",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 17,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (nombre) (increase(vigia_seguridad_eventos_total{job=\"windows\", nombre=\"dc1\", evento=~\"4625|4771|4776\"}[15m]))",
+     "legendFormat": "{{nombre}}",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
   }
  ],
  "links": [

@@ -240,10 +240,30 @@ class NodeExporter(Exporter):
     administrador ya ha añadido `--collector.textfile.directory` a ese exporter."""
 
 
+class SecurityEvents(Base):
+    """Recuentos de eventos de seguridad de un controlador de dominio, que escribe en el textfile el script
+    de docs/eventos-seguridad.md. Se avisa si en `ventana_min` hay más de los máximos."""
+
+    bloqueos_max: int = Field(default=3, ge=0)
+    """Bloqueos de cuenta (4740)."""
+    fallos_max: int = Field(default=50, ge=0)
+    """Fallos de credenciales (4625, 4771 y los 4776 fallidos)."""
+    ventana_min: int = Field(default=15, ge=10, le=1440)
+    """Ventana en minutos; al menos 10 para que entren dos lecturas del script (cada 5 min)."""
+
+
 class WindowsExporter(Exporter):
     textfile: bool = False
     """Lee los `.prom` de su carpeta de textfile (por defecto, `textfile_inputs` junto al exporter); las
     tareas los escriben con el envoltorio de PowerShell de docs/tareas.md."""
+    eventos_seguridad: SecurityEvents | None = None
+    """Solo en controladores de dominio y con `textfile: true` (docs/eventos-seguridad.md)."""
+
+    @model_validator(mode="after")
+    def _check_events(self) -> WindowsExporter:
+        if self.eventos_seguridad and not self.textfile:
+            raise ValueError("eventos_seguridad necesita textfile: true en el windows_exporter")
+        return self
 
 
 class Snmp(Base):
