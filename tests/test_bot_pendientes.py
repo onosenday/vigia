@@ -343,3 +343,19 @@ def test_errores_de_impresora_igual_que_la_alerta(example_data: dict[str, object
         r for r in printer_rules(Site.model_validate(example_data)) if r["uid"] == "vigia-impresora-error"
     ]
     assert regla["data"][0]["model"]["expr"] == c.IMPRESORA_ERRORES
+
+
+def test_candidatos_de_soporte() -> None:
+    from vigia.bot.pendientes import candidatos
+
+    # Nodo 1 Debian 13 queda lejos; NAS ya decidida; el contenedor bd se decide por el contenedor
+    dec = (Decision("soporte", "NAS", "debian", "se retira"),)
+    ctx = contexto({c.AVISO_DIAS: PROM[c.AVISO_DIAS], c.SOPORTE: PROM[c.SOPORTE]}, decisiones=dec)
+    lista = candidatos(ctx.cfg, ctx.prom, ctx.ahora())
+    assert [(x.seccion, x.host, x.objeto, x.ofrecido) for x in lista] == [
+        ("soporte", "Nodo 1", "bd", "14"),
+        ("soporte", "Nodo 2", "debian", "11"),
+    ]
+    assert lista[0].texto == "Nodo 1 · PostgreSQL 14 (bd): pierde el soporte en 14 días ⚠"
+    with pytest.raises(FuenteError):
+        candidatos(ctx.cfg, contexto(prom_caido=True).prom, ctx.ahora())

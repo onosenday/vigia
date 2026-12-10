@@ -71,3 +71,37 @@ class Juez:
             (d, VENCIDA if self.vencida(d) else VIGENTE if i in self._usadas else OBSOLETA)
             for i, d in enumerate(self.decisiones)
         ]
+
+
+METRICA = "vigia_bot_decision"
+
+
+def _etiqueta(v: str) -> str:
+    return v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def metricas(estados: Iterable[tuple[Decision, str]]) -> list[str]:
+    """Una serie por decisión con su estado, para el panel «Mantenimiento». El host va en `host`: Prometheus
+    pone `nombre` (el del bot) a todo lo que lee de él."""
+    lineas: list[str] = []
+    for d, est in estados:
+        et = {
+            "seccion": d.seccion,
+            "host": d.host,
+            "objeto": d.objeto,
+            "ofrecido": d.ofrecido or "",
+            "revisar": d.revisar.isoformat() if d.revisar else "",
+            "ref": d.ref or "",
+            "motivo": d.motivo,
+            "estado": est,
+        }
+        linea = f"{METRICA}{{" + ",".join(f'{k}="{_etiqueta(v)}"' for k, v in et.items()) + "} 1"
+        if linea not in lineas:  # una decisión repetida daría una serie duplicada
+            lineas.append(linea)
+    if not lineas:
+        return []
+    cabecera = [
+        f"# HELP {METRICA} Decisiones del sitio sobre /pendientes y su estado.",
+        f"# TYPE {METRICA} gauge",
+    ]
+    return cabecera + lineas

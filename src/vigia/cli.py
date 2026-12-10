@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import difflib
 import json
 import os
@@ -11,13 +12,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
 import typer
+import yaml
 from pydantic import ValidationError
 
 from vigia import __version__
 from vigia.bot import config as bot_cfg
 from vigia.bot.decisiones import VIGENTE
 from vigia.bot.fuentes import FuenteError, Prometheus, http_json
-from vigia.bot.pendientes import estado_decisiones
+from vigia.bot.pendientes import candidatos, estado_decisiones
 from vigia.build import bot_config, build_site, write_build
 from vigia.decisiones import Decision, load_decisiones, quitar_entradas
 from vigia.model import Site, load_site
@@ -87,6 +89,13 @@ def validate(site: SiteOpt = Path("site.yaml")) -> None:
     )
 
 
+def _bot_cli(s: Site, lista: list[Decision]) -> tuple[bot_cfg.Config, str]:
+    """Config del bot para consultar desde aquí el Prometheus del sitio (sin Telegram)."""
+    url = f"http://{s.monitor_host.ip}:{s.monitor.puertos.prometheus}"
+    cfg = bot_cfg.desde_dict(json.loads(bot_config(s, lista)), {}, sin_telegram=True)
+    return dataclasses.replace(cfg, prometheus=url), url
+
+
 @app.command("decisiones")
 def decisiones_cmd(
     site: SiteOpt = Path("site.yaml"),
@@ -101,9 +110,7 @@ def decisiones_cmd(
         raise typer.Exit(1)
     path = site.parent / rel
     lista = _decisiones_del_sitio(s, site)
-    url = f"http://{s.monitor_host.ip}:{s.monitor.puertos.prometheus}"
-    cfg = bot_cfg.desde_dict(json.loads(bot_config(s, lista)), {}, sin_telegram=True)
-    cfg = dataclasses.replace(cfg, prometheus=url)
+    cfg, url = _bot_cli(s, lista)
     try:
         estados = estado_decisiones(cfg, Prometheus(url, http_json), time.time())
     except FuenteError as e:
@@ -247,6 +254,10 @@ def deploy(
     ] = False,
 ) -> None:
     """Muestra qué cambiaría en el host y, con --yes, lo despliega (con copia de seguridad previa)."""
+    _deploy(unit, site, env_file, yes)
+
+
+def _deploy(unit: str, site: Path, env_file: Path | None, yes: bool, pista: bool = True) -> None:
     from vigia.deploy import RemoteError, expected, fetch_remote, run_deploy  # noqa: PLC0415
     from vigia.diffing import compare  # noqa: PLC0415
 
@@ -259,12 +270,112 @@ def deploy(
             if d.detail:
                 typer.echo("    " + d.detail.replace("\n", "\n    "))
         if not yes:
-            typer.echo("(solo diff: añade --yes para desplegar)")
+            if pista:
+                typer.echo("(solo diff: añade --yes para desplegar)")
             return
         typer.echo(run_deploy(u, built, secrets))
     except RemoteError as e:
         typer.echo(f"error: {e}", err=True)
         raise typer.Exit(1) from None
+
+
+def _fecha_revisar(texto: str, hoy: dt.date) -> dt.date:
+    """dd-mm-aaaa o aaaa-mm-dd, posterior a hoy (si no, la decisión nacería vencida)."""
+    for formato in ("%d-%m-%Y", "%Y-%m-%d"):
+        try:
+            fecha = dt.datetime.strptime(texto.strip(), formato).date()  # noqa: DTZ007 (solo la fecha)
+        except ValueError:
+            continue
+        if fecha <= hoy:
+            raise ValueError("la fecha de revisión tiene que ser posterior a hoy")
+        return fecha
+    raise ValueError("fecha no válida: usa dd-mm-aaaa")
+
+
+@app.command()
+def decidir(
+    site: SiteOpt = Path("site.yaml"),
+    env_file: EnvOpt = None,
+    desplegar: Annotated[
+        bool, typer.Option("--desplegar/--sin-desplegar", help="ofrece desplegar el monitor al terminar")
+    ] = True,
+) -> None:
+    """Elige algo pendiente (del Prometheus del sitio) y añade la decisión a su decisiones.yaml."""
+    s = _load(site)
+    rel = s.modulos.bot.decisiones
+    if not rel:
+        typer.echo("el sitio no declara `modulos.bot.decisiones`", err=True)
+        raise typer.Exit(1)
+    path = site.parent / rel
+    cfg, url = _bot_cli(s, _decisiones_del_sitio(s, site))
+    try:
+        lista = candidatos(cfg, Prometheus(url, http_json), time.time())
+    except FuenteError as e:
+        typer.echo(f"Prometheus ({url}) no responde o le faltan datos: {e}", err=True)
+        raise typer.Exit(1) from None
+    if not lista:
+        typer.echo("nada pendiente sin decidir")
+        return
+    for i, c in enumerate(lista, 1):
+        typer.echo(f"{i:>3}. [{c.seccion}] {c.texto}")
+    while True:
+        n = typer.prompt("¿Cuál?", type=int)
+        if 1 <= n <= len(lista):
+            break
+        typer.echo(f"elige un número del 1 al {len(lista)}", err=True)
+    c = lista[n - 1]
+    motivo = typer.prompt("Motivo").strip()
+    hoy = dt.date.today()  # noqa: DTZ011 (fecha local del que decide)
+    obligatoria = c.ofrecido is None  # sin versión ofrecida, solo caduca por fecha
+    revisar: dt.date | None = None
+    while True:
+        texto = typer.prompt(
+            "Revisar el (dd-mm-aaaa" + (")" if obligatoria else ", vacío si no)"),
+            default="",
+            show_default=False,
+        )
+        if not texto.strip() and not obligatoria:
+            break
+        try:
+            revisar = _fecha_revisar(texto, hoy)
+            break
+        except ValueError as e:
+            typer.echo(str(e), err=True)
+    ref = typer.prompt("Referencia (vacío si no)", default="", show_default=False).strip()
+    entrada = {
+        "seccion": c.seccion,
+        "host": c.host,
+        "objeto": c.objeto,
+        "ofrecido": c.ofrecido,
+        "motivo": motivo,
+    }
+    entrada |= {"revisar": revisar, "ref": ref or None}
+    try:
+        d = Decision.model_validate({k: v for k, v in entrada.items() if v is not None})
+    except ValidationError as e:
+        typer.echo(f"decisión no válida: {e}", err=True)
+        raise typer.Exit(1) from None
+    antes = path.read_text(encoding="utf-8")
+    bloque = yaml.safe_dump(
+        [d.model_dump(mode="json", exclude_none=True)], allow_unicode=True, sort_keys=False, width=1000
+    )
+    despues = antes + ("\n" if antes and not antes.endswith("\n") else "") + bloque
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(despues, encoding="utf-8")
+    try:  # el fichero entero tiene que seguir siendo válido antes de sustituirlo
+        load_decisiones(tmp, [h.display_name for h in s.hosts])
+    except (ValueError, ValidationError) as e:
+        tmp.unlink()
+        typer.echo(f"no se añade: {e}", err=True)
+        raise typer.Exit(1) from None
+    os.replace(tmp, path)  # atómico
+    typer.echo(f"añadida a {rel}:\n{bloque}")
+    if desplegar:
+        _deploy("monitor", site, env_file, yes=False, pista=False)
+        if typer.confirm("¿Desplegar ahora el monitor?", default=False):
+            _deploy("monitor", site, env_file, yes=True)
+        else:
+            typer.echo(f"sin desplegar: vigia deploy monitor --site {site} --yes")
 
 
 @app.command()

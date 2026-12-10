@@ -1,7 +1,8 @@
 """Panel «Mantenimiento»: versiones y fin de soporte, actualizaciones de los hosts e imágenes nuevas.
 
 Lo mismo que /pendientes del bot, en tablas: sale de las reglas de ciclos (docs/ciclos.md), del
-updates-exporter (docs/actualizaciones.md) y de What's Up Docker (docs/imagenes.md).
+updates-exporter (docs/actualizaciones.md) y de What's Up Docker (docs/imagenes.md). Las decisiones del sitio
+(`modulos.bot.decisiones`) y su estado las publica el bot, que es quien las reparte en /pendientes.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from vigia import ciclos
+from vigia.bot.decisiones import METRICA, OBSOLETA, VENCIDA, VIGENTE
 from vigia.dashboards.base import Panel, merged_table, row
 
 if TYPE_CHECKING:
@@ -128,6 +130,50 @@ def _imagenes(pid: int, x: int, y: int, w: int) -> Panel:
     return t
 
 
+_DECISION = {
+    "host": "Host",
+    "seccion": "Sección",
+    "objeto": "Objeto",
+    "ofrecido": "Ofrecido",
+    "motivo": "Motivo",
+    "revisar": "Revisar",
+    "ref": "Ref",
+    "estado": "Estado",
+}
+ESTADOS = [
+    {
+        "type": "value",
+        "options": {
+            VIGENTE: {"text": VIGENTE, "color": "green"},
+            OBSOLETA: {"text": OBSOLETA, "color": "orange"},
+            VENCIDA: {"text": VENCIDA, "color": "red"},
+        },
+    }
+]
+
+
+def _decididas(pid: int, y: int) -> Panel:
+    """Decisiones del sitio con su estado: obsoleta (lo ofrecido ya no es lo pendiente) o vencida (pasó la
+    fecha de revisión) piden `vigia decisiones --limpiar`."""
+    t = merged_table(pid, "Decidido", [(f"max by ({', '.join(_DECISION)}) ({METRICA})", "_")], 0, y, 24, 8)
+    org = t["transformations"][1]["options"]
+    # organize excluye y ordena por el nombre original del campo, no por el renombrado
+    org["renameByName"] = dict(_DECISION)
+    org["excludeByName"]["Value"] = True
+    org["indexByName"] = {c: i for i, c in enumerate(_DECISION)}
+    t["options"]["sortBy"] = [{"displayName": "Host", "desc": False}]
+    t["fieldConfig"]["overrides"] = [
+        {
+            "matcher": {"id": "byName", "options": "Estado"},
+            "properties": [
+                {"id": "mappings", "value": ESTADOS},
+                {"id": "custom.cellOptions", "value": {"type": "color-text"}},
+            ],
+        }
+    ]
+    return t
+
+
 def mantenimiento(s: Site, m: Brand) -> dict[str, Any] | None:
     versiones = ciclos.hay_versiones(s)
     updates = s.modulos.updates_exporter.activo
@@ -143,4 +189,8 @@ def mantenimiento(s: Site, m: Brand) -> dict[str, Any] | None:
         panels.append(_actualizaciones(3, y))
     if imagenes:
         panels.append(_imagenes(4, 12 if updates else 0, y, 12 if updates else 24))
+    if updates or imagenes:
+        y += 8
+    if s.modulos.bot.activo and s.modulos.bot.decisiones:
+        panels.append(_decididas(5, y))
     return m.dash("mantenimiento", "Mantenimiento", panels, time_from="now-24h")

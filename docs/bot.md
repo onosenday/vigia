@@ -129,6 +129,13 @@ Orden: pendientes, avisos de datos, bloque «Decidido» y, al final, la línea d
 
 ### Comandos
 
+- `uv run vigia decidir`: consulta el Prometheus del sitio, lista lo pendiente que se puede decidir y aún no lo
+  está (con los mismos filtros que `/pendientes`), y al elegir una línea pide el motivo, la fecha de revisión
+  (obligatoria en `digest`, que no tiene versión ofrecida) y una referencia. Añade la entrada al final de
+  `decisiones.yaml` sin tocar lo demás, comprueba que el fichero entero sigue siendo válido y ofrece desplegar
+  el monitor: enseña el diff de `vigia deploy monitor` y pregunta (`--sin-desplegar` para no hacerlo). En
+  `soporte` y `versiones`, si el producto va en un contenedor, la decisión se toma sobre el contenedor.
+  Después, commitea `decisiones.yaml` en el repo del sitio: git es el registro de quién decidió qué y cuándo.
 - `uv run vigia validate`: comprueba el formato y los hosts de `decisiones.yaml` (no consulta Prometheus).
 - `uv run vigia decisiones`: consulta el Prometheus del sitio y lista cada decisión como `[vigente]`,
   `[obsoleta]` o `[vencida]`.
@@ -138,6 +145,13 @@ Orden: pendientes, avisos de datos, bloque «Decidido» y, al final, la línea d
 
 El `config.json` del bot lleva la lista ya validada (sin secretos): un cambio en `decisiones.yaml` aparece como
 diferencia en `vigia deploy monitor` y se recoge al reiniciar el bot.
+
+### En Grafana
+
+El panel «Mantenimiento» tiene una tabla «Decidido» con cada decisión y su estado (vigente, obsoleta o vencida),
+el mismo que da `vigia decisiones`. La publica el bot en su `/metrics` (`vigia_bot_decision`, una serie por
+decisión, con el host en la etiqueta `host`), recalculada como mucho cada 5 minutos; si Prometheus no tiene
+todos los datos, se queda con el último cálculo completo. Para decidir, `vigia decidir`: el panel solo enseña.
 
 ## Activarlo
 

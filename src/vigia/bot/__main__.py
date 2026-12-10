@@ -13,13 +13,17 @@ from typing import Any
 from . import comandos
 from .comandos import AYUDA, Contexto
 from .config import Config, load
+from .decisiones import Decision, metricas
 from .fuentes import FuenteError, Grafana, Prometheus, http_json
+from .pendientes import estado_decisiones
 from .telegram import Limitador, Mensajeria, Telegram, clasificar
 
 CONFIG = Path("/etc/vigia-bot/config.json")
 ANTIGUEDAD = 120
 """Al arrancar se ignoran los mensajes de más de 2 min: no se contesta a destiempo."""
 ESPERA_MAX = 60.0
+DECISIONES_TTL = 300
+"""Segundos entre cálculos del estado de las decisiones para /metrics (cada cálculo consulta Prometheus)."""
 ERROR_INTERNO = "⚠ Error interno; mira el log del bot"
 AVISO_LIMITE = "⚠ Demasiadas consultas: espera un minuto"
 
@@ -65,14 +69,43 @@ class Salud:
         return "\n".join(lineas) + "\n"
 
 
-def servir_salud(salud: Salud, puerto: int) -> ThreadingHTTPServer:
+class EstadoDecisiones:
+    """Líneas de /metrics con el estado de las decisiones, recalculadas como mucho cada DECISIONES_TTL s.
+    Si un cálculo falla (Prometheus sin datos), se quedan las del último que salió bien."""
+
+    def __init__(
+        self, calcular: Callable[[], list[tuple[Decision, str]]], reloj: Callable[[], float] = time.time
+    ) -> None:
+        self._calcular, self._reloj = calcular, reloj
+        self._lineas: list[str] = []
+        self._cuando: float | None = None
+        self._lock = threading.Lock()
+
+    def lineas(self) -> list[str]:
+        with self._lock:
+            ahora = self._reloj()
+            if self._cuando is None or ahora - self._cuando >= DECISIONES_TTL:
+                self._cuando = ahora  # también si falla: no se reintenta en cada lectura de Prometheus
+                try:
+                    self._lineas = metricas(self._calcular())
+                except FuenteError as e:
+                    log("decisiones:", e)
+                except Exception as e:  # /metrics no puede caerse por esto
+                    log("decisiones:", type(e).__name__)
+            return self._lineas
+
+
+def servir_salud(
+    salud: Salud, puerto: int, extra: Callable[[], list[str]] = lambda: []
+) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:  # nombre fijado por http.server
             if self.path != "/metrics":
                 self.send_response(404)
                 self.end_headers()
                 return
-            body = salud.texto().encode()
+            lineas = extra()
+            body = (salud.texto() + "".join(f"{x}\n" for x in lineas)).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; version=0.0.4")
             self.end_headers()
@@ -174,7 +207,8 @@ def main() -> None:
     prom = Prometheus(cfg.prometheus, http_json)
     ctx = Contexto(cfg, prom, Grafana(cfg.grafana, cfg.grafana_token, http_json))
     salud = Salud(time.time())
-    servir_salud(salud, cfg.puerto)
+    decisiones = EstadoDecisiones(lambda: estado_decisiones(cfg, prom, time.time()) if cfg.decisiones else [])
+    servir_salud(salud, cfg.puerto, decisiones.lineas)
     try:
         tg.registrar_comandos(cfg.chat_id, [(c, d) for c, _, d in AYUDA])
     except FuenteError as e:

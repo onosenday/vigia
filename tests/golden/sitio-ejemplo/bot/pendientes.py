@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -247,6 +248,70 @@ def estado_decisiones(cfg: Config, prom: Prometheus, ahora: float) -> list[tuple
     if av.lineas:
         raise FuenteError("; ".join(av.lineas))
     return juez.estado()
+
+
+@dataclass(frozen=True)
+class Candidato:
+    """Una línea de /pendientes que se puede decidir (`vigia decidir`), con lo que irá en la decisión."""
+
+    seccion: str
+    host: str
+    objeto: str
+    ofrecido: str | None
+    texto: str
+
+
+def _objeto(m: dict[str, str]) -> str:
+    """El contenedor si lo hay (más concreto que el producto, que puede estar en varios), o el producto."""
+    return m.get("contenedor") or m.get("producto", "")
+
+
+def candidatos(cfg: Config, prom: Prometheus, ahora: float) -> list[Candidato]:
+    """Lo pendiente que se puede decidir y no está decidido ni descartado por vigia, con los mismos filtros
+    que /pendientes. Si falta algún dato, FuenteError: la lista saldría incompleta."""
+    av = Avisos()
+    juez = Juez(cfg.decisiones, datetime.fromtimestamp(ahora, ZoneInfo(cfg.zona)).date())
+    orden = _orden(cfg)
+
+    def q(expr: str) -> Serie:
+        return serie(prom, av, expr)
+
+    out: list[Candidato] = []
+    aviso = por(prom, av, AVISO_DIAS, "producto")
+    for m, v in q(SOPORTE):
+        txt = soporte(m, v, aviso.get(m.get("producto", ""), 0), cfg, ahora)
+        if txt and not juez.busca("soporte", m, m.get("ciclo")):
+            host = m.get("nombre", "")
+            out.append(
+                Candidato("soporte", host, _objeto(m), m.get("ciclo"), f"{host} · {_producto(m)}: {txt}")
+            )
+    for m, _ in q(VERSIONES):
+        if not juez.busca("versiones", m, m.get("ultimo")):
+            host = m.get("nombre", "")
+            texto = f"{host} · {_producto(m)} → {m.get('ultimo', '')}"
+            out.append(Candidato("versiones", host, _objeto(m), m.get("ultimo"), texto))
+    imgs = q(IMAGENES)
+    descartadas = {(m.get("nombre"), m.get("contenedor"), m.get("remota")) for m, _ in q(DESCARTADAS)}
+    fijadas = {m.get("imagen") for m, _ in q(FIJADAS)}
+    for m, _ in imgs:
+        host, cont = m.get("nombre", ""), m.get("contenedor", "")
+        if m.get("tipo") == "tag":
+            if (host, cont, m.get("remota")) in descartadas or juez.busca("imagenes", m, m.get("remota")):
+                continue
+            texto = f"{host} · {cont} {m.get('local', '')} → {m.get('remota', '')}"
+            out.append(Candidato("imagenes", host, cont, m.get("remota"), texto))
+        elif m.get("tipo") == "digest":
+            if m.get("imagen") in fijadas or juez.busca("digest", m):
+                continue
+            out.append(
+                Candidato(
+                    "digest", host, cont, None, f"{host} · {cont}: imagen nueva sin cambiar de etiqueta"
+                )
+            )
+    if av.lineas:
+        raise FuenteError("; ".join(av.lineas))
+    secciones = ["soporte", "versiones", "imagenes", "digest"]
+    return sorted(out, key=lambda c: (orden(c.host), secciones.index(c.seccion), c.objeto, c.ofrecido or ""))
 
 
 def versiones_host(cfg: Config, prom: Prometheus, av: Avisos, nombre: str, ahora: float) -> list[str]:

@@ -45,10 +45,36 @@ def test_desde_json_y_config(tmp_path: Path) -> None:
     lista = [{"seccion": "soporte", "host": "NAS", "objeto": "g", "motivo": "m", "revisar": "2027-01-15"}]
     assert desde_json(lista) == (Decision("soporte", "NAS", "g", "m", revisar=date(2027, 1, 15)),)
     base = {
-        "sitio": "S", "chat_id": -1, "zona": "Europe/Madrid", "puerto": 9466, "prometheus": "http://p:9090",
-        "grafana": "http://g:3000", "netinv": False, "disco_pct": 90, "hosts": [],
+        "sitio": "S",
+        "chat_id": -1,
+        "zona": "Europe/Madrid",
+        "puerto": 9466,
+        "prometheus": "http://p:9090",
+        "grafana": "http://g:3000",
+        "netinv": False,
+        "disco_pct": 90,
+        "hosts": [],
     }
     p = tmp_path / "config.json"
     p.write_text(json.dumps(base | {"decisiones": lista}), encoding="utf-8")
     assert load(p, {"TELEGRAM_TOKEN": "t"}).decisiones == desde_json(lista)
     assert desde_dict(base, {}, sin_telegram=True).decisiones == ()  # config.json anterior, sin la clave
+
+
+def test_metricas_de_decisiones() -> None:
+    from vigia.bot.decisiones import metricas
+
+    d1 = Decision("versiones", "srv-1", "debian", 'licencia "X"\nhasta 2027', ofrecido="13", ref="EJ-1")
+    d2 = Decision("digest", "srv-2", "web", "imagen propia", revisar=date(2027, 1, 31))
+    lineas = metricas([(d1, VIGENTE), (d2, VENCIDA), (d1, VIGENTE)])
+    assert lineas[:2] == [
+        "# HELP vigia_bot_decision Decisiones del sitio sobre /pendientes y su estado.",
+        "# TYPE vigia_bot_decision gauge",
+    ]
+    assert lineas[2:] == [
+        'vigia_bot_decision{seccion="versiones",host="srv-1",objeto="debian",ofrecido="13",revisar="",'
+        'ref="EJ-1",motivo="licencia \\"X\\"\\nhasta 2027",estado="vigente"} 1',
+        'vigia_bot_decision{seccion="digest",host="srv-2",objeto="web",ofrecido="",revisar="2027-01-31",'
+        'ref="",motivo="imagen propia",estado="vencida"} 1',
+    ]  # la repetida no se duplica
+    assert metricas([]) == []

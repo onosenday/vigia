@@ -74,7 +74,24 @@ def test_panel_tareas(example_data: dict[str, Any]) -> None:
 def test_panel_de_mantenimiento(example_data: dict[str, Any]) -> None:
     d = _gen(example_data)["mantenimiento.json"]
     titulos = [p["title"] for p in d["panels"]]
-    assert titulos[1:] == ["Versiones y soporte", "Actualizaciones de los hosts", "Imágenes nuevas"]
+    assert titulos[1:] == [
+        "Versiones y soporte",
+        "Actualizaciones de los hosts",
+        "Imágenes nuevas",
+        "Decidido",
+    ]
+    (dec,) = [p for p in d["panels"] if p["title"] == "Decidido"]
+    assert dec["targets"][0]["expr"].endswith("(vigia_bot_decision)")
+    assert dec["gridPos"]["y"] == 19  # debajo de actualizaciones e imágenes
+    estados = dec["fieldConfig"]["overrides"][0]["properties"][0]["value"][0]["options"]
+    assert {k: v["color"] for k, v in estados.items()} == {
+        "vigente": "green",
+        "obsoleta": "orange",
+        "vencida": "red",
+    }
+    sin = dict(example_data, modulos={**example_data["modulos"], "bot": {**example_data["modulos"]["bot"]}})
+    sin["modulos"]["bot"].pop("decisiones")
+    assert "Decidido" not in [p["title"] for p in _gen(sin)["mantenimiento.json"]["panels"]]
     (imgs,) = [p for p in d["panels"] if p["title"] == "Imágenes nuevas"]
     assert "unless on (nombre, contenedor, remota) vigia_imagen_descartada" in json.dumps(imgs)
     for h in example_data["hosts"]:

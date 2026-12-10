@@ -323,6 +323,124 @@
      }
     }
    ]
+  },
+  {
+   "id": 5,
+   "title": "Decidido",
+   "type": "table",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 19,
+    "w": 24,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max by (host, seccion, objeto, ofrecido, motivo, revisar, ref, estado) (vigia_bot_decision)",
+     "legendFormat": "{{nombre}}",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Estado"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "vigente": {
+            "text": "vigente",
+            "color": "green"
+           },
+           "obsoleta": {
+            "text": "obsoleta",
+            "color": "orange"
+           },
+           "vencida": {
+            "text": "vencida",
+            "color": "red"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    },
+    "sortBy": [
+     {
+      "displayName": "Host",
+      "desc": false
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "Value": true
+      },
+      "renameByName": {
+       "host": "Host",
+       "seccion": "Sección",
+       "objeto": "Objeto",
+       "ofrecido": "Ofrecido",
+       "motivo": "Motivo",
+       "revisar": "Revisar",
+       "ref": "Ref",
+       "estado": "Estado"
+      },
+      "indexByName": {
+       "host": 0,
+       "seccion": 1,
+       "objeto": 2,
+       "ofrecido": 3,
+       "motivo": 4,
+       "revisar": 5,
+       "ref": 6,
+       "estado": 7
+      }
+     }
+    }
+   ]
   }
  ],
  "links": [

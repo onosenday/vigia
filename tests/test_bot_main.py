@@ -257,3 +257,44 @@ def test_main_sigue_si_falla_registrar_comandos(monkeypatch: pytest.MonkeyPatch)
     lineas = _main(monkeypatch, Tg([]))
     assert lineas[0] == "setMyCommands: setMyCommands rechazado"
     assert any(x.startswith("bot en marcha") for x in lineas)
+
+
+def test_estado_decisiones_cachea_y_conserva_lo_ultimo_bueno() -> None:
+    from datetime import date
+
+    from vigia.bot.__main__ import DECISIONES_TTL, EstadoDecisiones
+    from vigia.bot.decisiones import VIGENTE, Decision
+
+    d = Decision("digest", "srv-1", "web", "propia", revisar=date(2027, 1, 1))
+    reloj = [AHORA]
+    llamadas: list[int] = []
+    respuestas: list[Any] = [[(d, VIGENTE)], FuenteError("sin datos"), RuntimeError("bug")]
+
+    def calcular() -> list[Any]:
+        llamadas.append(1)
+        r = respuestas.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return list(r)
+
+    e = EstadoDecisiones(calcular, reloj=lambda: reloj[0])
+    primera = e.lineas()
+    assert any('estado="vigente"' in x for x in primera)
+    assert e.lineas() == primera and len(llamadas) == 1  # dentro del TTL no recalcula
+    for _ in range(2):  # un fallo de Prometheus o un error inesperado dejan lo último bueno
+        reloj[0] += DECISIONES_TTL
+        assert e.lineas() == primera
+    assert len(llamadas) == 3
+
+
+def test_metrics_http_con_extra() -> None:
+    srv = servir_salud(Salud(AHORA), 0, lambda: ['vigia_bot_decision{estado="vigente"} 1'])
+    try:
+        url = f"http://127.0.0.1:{srv.server_address[1]}/metrics"
+        with urllib.request.urlopen(url, timeout=5) as r:  # noqa: S310
+            texto = r.read().decode()
+        assert "vigia_bot_up 1" in texto
+        assert texto.endswith('vigia_bot_decision{estado="vigente"} 1\n')
+    finally:
+        srv.shutdown()
+        srv.server_close()
