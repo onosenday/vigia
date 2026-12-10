@@ -14,13 +14,13 @@ ejemplos:
   '13': '13'
 ejemplos_imagen: {}
 aviso_version: true
-comprobado: '2026-11-15'
+comprobado: '2026-12-10'
 ciclos:
 - ciclo: '13'
   publicado: '2025-08-09'
   fin_soporte: '2030-06-30'
   fin_extendido: '2035-06-30'
-  ultima_version: '13.7'
+  ultima_version: '13.8'
   lts: false
 - ciclo: '12'
   publicado: '2023-06-10'

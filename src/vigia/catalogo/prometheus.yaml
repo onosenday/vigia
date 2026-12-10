@@ -18,7 +18,7 @@ aviso_version: false
 politica:
   rama: lts
   motivo: vigia sigue la LTS de Prometheus; las demás ramas duran 6 semanas
-comprobado: '2026-11-15'
+comprobado: '2026-12-10'
 ciclos:
 - ciclo: '3.16'
   publicado: '2026-11-04'
@@ -38,7 +38,7 @@ ciclos:
 - ciclo: '3.13'
   publicado: '2026-07-01'
   fin_soporte: '2027-07-31'
-  ultima_version: 3.13.5
+  ultima_version: 3.13.7
   lts: true
 - ciclo: '3.12'
   publicado: '2026-05-28'

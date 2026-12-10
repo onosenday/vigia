@@ -1,10 +1,10 @@
-# Ciclos de vida (reglas de grabación constantes, docs/ciclos.md) — generado por vigia 0.5.7 para «Oficina de ejemplo».
+# Ciclos de vida (reglas de grabación constantes, docs/ciclos.md) — generado por vigia 0.5.8 para «Oficina de ejemplo».
 # No editar: cambia site.yaml y ejecuta `vigia build`.
 groups:
 - name: vigia-ciclos
   rules:
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: debian
   - record: vigia_ciclo_aviso_dias
@@ -312,7 +312,7 @@ groups:
       ciclo: '1.1'
       ultimo: '13'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: grafana
   - record: vigia_ciclo_aviso_dias
@@ -650,7 +650,7 @@ groups:
       producto: grafana
       ciclo: '6'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: linuxmint
   - record: vigia_ciclo_aviso_dias
@@ -1021,7 +1021,7 @@ groups:
       ciclo: '18.1'
       ultimo: '22.3'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: mariadb
   - record: vigia_ciclo_aviso_dias
@@ -1032,8 +1032,19 @@ groups:
     expr: vector(1)
     labels:
       producto: mariadb
+      ciclo: '13.1'
+      ultimo: '13.1'
+  - record: vigia_ciclo_fin_soporte_timestamp
+    expr: vector(1806451200)
+    labels:
+      producto: mariadb
+      ciclo: '13.1'
+  - record: vigia_ciclo_info
+    expr: vector(1)
+    labels:
+      producto: mariadb
       ciclo: '13.0'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1798675200)
     labels:
@@ -1044,7 +1055,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '12.3'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1875916800)
     labels:
@@ -1055,7 +1066,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '12.2'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1779926400)
     labels:
@@ -1066,7 +1077,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '12.1'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1770940800)
     labels:
@@ -1077,7 +1088,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '12.0'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1763424000)
     labels:
@@ -1088,7 +1099,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.8'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1843689600)
     labels:
@@ -1099,7 +1110,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.7'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1747008000)
     labels:
@@ -1110,7 +1121,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.6'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1739404800)
     labels:
@@ -1121,7 +1132,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.5'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1732147200)
     labels:
@@ -1132,7 +1143,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.4'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1874707200)
     labels:
@@ -1143,7 +1154,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.3'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1716940800)
     labels:
@@ -1154,7 +1165,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.2'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1732147200)
     labels:
@@ -1165,7 +1176,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.1'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1724198400)
     labels:
@@ -1176,7 +1187,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '11.0'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1717632000)
     labels:
@@ -1187,7 +1198,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.11'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1834272000)
     labels:
@@ -1198,7 +1209,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.10'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1700179200)
     labels:
@@ -1209,7 +1220,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.9'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1692662400)
     labels:
@@ -1220,7 +1231,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.8'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1684540800)
     labels:
@@ -1231,7 +1242,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.7'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1675900800)
     labels:
@@ -1242,7 +1253,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.6'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1783296000)
     labels:
@@ -1253,7 +1264,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.5'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1750723200)
     labels:
@@ -1264,7 +1275,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.4'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1718668800)
     labels:
@@ -1275,7 +1286,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.3'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1684972800)
     labels:
@@ -1286,7 +1297,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.2'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1653264000)
     labels:
@@ -1297,7 +1308,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.1'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1602892800)
     labels:
@@ -1308,7 +1319,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '10.0'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1553990400)
     labels:
@@ -1319,7 +1330,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '5.5'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1586563200)
     labels:
@@ -1330,7 +1341,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '5.3'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1488326400)
     labels:
@@ -1341,7 +1352,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '5.2'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1447113600)
     labels:
@@ -1352,7 +1363,7 @@ groups:
     labels:
       producto: mariadb
       ciclo: '5.1'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1422748800)
     labels:
@@ -1362,178 +1373,184 @@ groups:
     expr: vector(1)
     labels:
       producto: mariadb
+      ciclo: '13.0'
+      ultimo: '13.1'
+  - record: vigia_ciclo_superado
+    expr: vector(1)
+    labels:
+      producto: mariadb
       ciclo: '12.3'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '12.2'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '12.1'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '12.0'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.8'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.7'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.6'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.5'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.4'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.3'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.2'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.1'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '11.0'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.11'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.10'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.9'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.8'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.7'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.6'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.5'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.4'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.3'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.2'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.1'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '10.0'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '5.5'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '5.3'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '5.2'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: mariadb
       ciclo: '5.1'
-      ultimo: '13.0'
+      ultimo: '13.1'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: mongodb
   - record: vigia_ciclo_aviso_dias
@@ -2096,7 +2113,7 @@ groups:
       ciclo: '1.0'
       ultimo: '9.0'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: mysql
   - record: vigia_ciclo_aviso_dias
@@ -2484,7 +2501,7 @@ groups:
       ciclo: '3.23'
       ultimo: '26.10'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: nginx
   - record: vigia_ciclo_aviso_dias
@@ -2899,7 +2916,7 @@ groups:
       ciclo: '5'
       ultimo: '8'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: postgresql
   - record: vigia_ciclo_aviso_dias
@@ -2910,8 +2927,19 @@ groups:
     expr: vector(1)
     labels:
       producto: postgresql
+      ciclo: '19'
+      ultimo: '19'
+  - record: vigia_ciclo_fin_soporte_timestamp
+    expr: vector(1952812800)
+    labels:
+      producto: postgresql
+      ciclo: '19'
+  - record: vigia_ciclo_info
+    expr: vector(1)
+    labels:
+      producto: postgresql
       ciclo: '18'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1920844800)
     labels:
@@ -2922,7 +2950,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '17'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1888790400)
     labels:
@@ -2933,7 +2961,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '16'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1857340800)
     labels:
@@ -2944,7 +2972,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '15'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1825891200)
     labels:
@@ -2955,7 +2983,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '14'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1794441600)
     labels:
@@ -2966,7 +2994,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '13'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1762992000)
     labels:
@@ -2977,7 +3005,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '12'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1732147200)
     labels:
@@ -2988,7 +3016,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '11'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1699488000)
     labels:
@@ -2999,7 +3027,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '10'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1668038400)
     labels:
@@ -3010,7 +3038,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '9.6'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1636588800)
     labels:
@@ -3021,7 +3049,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '9.5'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1613001600)
     labels:
@@ -3032,7 +3060,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '9.4'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1581552000)
     labels:
@@ -3043,7 +3071,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '9.3'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1541635200)
     labels:
@@ -3054,7 +3082,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '9.2'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1510185600)
     labels:
@@ -3065,7 +3093,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '9.1'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1477526400)
     labels:
@@ -3076,7 +3104,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '9.0'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1444262400)
     labels:
@@ -3087,7 +3115,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '8.4'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1406160000)
     labels:
@@ -3098,7 +3126,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '8.3'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1360195200)
     labels:
@@ -3109,7 +3137,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '8.2'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1323043200)
     labels:
@@ -3120,7 +3148,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '8.1'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1289174400)
     labels:
@@ -3131,7 +3159,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '8.0'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1285891200)
     labels:
@@ -3142,7 +3170,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '7.4'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1285891200)
     labels:
@@ -3153,7 +3181,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '7.3'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1196121600)
     labels:
@@ -3164,7 +3192,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '7.2'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1170547200)
     labels:
@@ -3175,7 +3203,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '7.1'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1144886400)
     labels:
@@ -3186,7 +3214,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '7.0'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1115510400)
     labels:
@@ -3197,7 +3225,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '6.5'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1086739200)
     labels:
@@ -3208,7 +3236,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '6.4'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1067472000)
     labels:
@@ -3219,7 +3247,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '6.3'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1046476800)
     labels:
@@ -3230,7 +3258,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '6.2'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1793491200)
     labels:
@@ -3241,7 +3269,7 @@ groups:
     labels:
       producto: postgresql
       ciclo: '6.1'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1793491200)
     labels:
@@ -3252,200 +3280,206 @@ groups:
     labels:
       producto: postgresql
       ciclo: '6.0'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1793491200)
     labels:
       producto: postgresql
       ciclo: '6.0'
+  - record: vigia_ciclo_superado
+    expr: vector(1)
+    labels:
+      producto: postgresql
+      ciclo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '17'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '16'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '15'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '14'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '13'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '12'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '11'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '10'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '9.6'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '9.5'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '9.4'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '9.3'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '9.2'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '9.1'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '9.0'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '8.4'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '8.3'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '8.2'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '8.1'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '8.0'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '7.4'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '7.3'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '7.2'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '7.1'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '7.0'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '6.5'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '6.4'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '6.3'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '6.2'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '6.1'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: postgresql
       ciclo: '6.0'
-      ultimo: '18'
+      ultimo: '19'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: prometheus
   - record: vigia_ciclo_aviso_dias
@@ -4119,7 +4153,7 @@ groups:
       lts: 'false'
       motivo: vigia sigue la LTS de Prometheus; las demás ramas duran 6 semanas
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: proxmox-ve
   - record: vigia_ciclo_aviso_dias
@@ -4269,7 +4303,7 @@ groups:
       ciclo: '1'
       ultimo: '9'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: redis
   - record: vigia_ciclo_aviso_dias
@@ -4280,32 +4314,53 @@ groups:
     expr: vector(1)
     labels:
       producto: redis
+      ciclo: '8.12'
+      ultimo: '8.12'
+  - record: vigia_ciclo_info
+    expr: vector(1)
+    labels:
+      producto: redis
       ciclo: '8.10'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_info
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '8.8'
-      ultimo: '8.10'
+      ultimo: '8.12'
+  - record: vigia_ciclo_fin_soporte_timestamp
+    expr: vector(1801180800)
+    labels:
+      producto: redis
+      ciclo: '8.8'
   - record: vigia_ciclo_info
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '8.6'
-      ultimo: '8.10'
+      ultimo: '8.12'
+  - record: vigia_ciclo_fin_soporte_timestamp
+    expr: vector(1795564800)
+    labels:
+      producto: redis
+      ciclo: '8.6'
   - record: vigia_ciclo_info
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '8.4'
-      ultimo: '8.10'
+      ultimo: '8.12'
+  - record: vigia_ciclo_fin_soporte_timestamp
+    expr: vector(1786320000)
+    labels:
+      producto: redis
+      ciclo: '8.4'
   - record: vigia_ciclo_info
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '8.2'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1914451200)
     labels:
@@ -4316,7 +4371,7 @@ groups:
     labels:
       producto: redis
       ciclo: '8.0'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1796083200)
     labels:
@@ -4327,7 +4382,7 @@ groups:
     labels:
       producto: redis
       ciclo: '7.4'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1890777600)
     labels:
@@ -4338,7 +4393,7 @@ groups:
     labels:
       producto: redis
       ciclo: '7.2'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1890777600)
     labels:
@@ -4349,7 +4404,7 @@ groups:
     labels:
       producto: redis
       ciclo: '7.0'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1722211200)
     labels:
@@ -4360,7 +4415,7 @@ groups:
     labels:
       producto: redis
       ciclo: '6.2'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1806537600)
     labels:
@@ -4371,7 +4426,7 @@ groups:
     labels:
       producto: redis
       ciclo: '6.0'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1653955200)
     labels:
@@ -4382,7 +4437,7 @@ groups:
     labels:
       producto: redis
       ciclo: '5.0'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1651017600)
     labels:
@@ -4392,68 +4447,74 @@ groups:
     expr: vector(1)
     labels:
       producto: redis
+      ciclo: '8.10'
+      ultimo: '8.12'
+  - record: vigia_ciclo_superado
+    expr: vector(1)
+    labels:
+      producto: redis
       ciclo: '8.8'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '8.6'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '8.4'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '8.2'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '8.0'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '7.4'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '7.2'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '7.0'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '6.2'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '6.0'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: redis
       ciclo: '5.0'
-      ultimo: '8.10'
+      ultimo: '8.12'
   - record: vigia_ciclos_catalogo_timestamp
     expr: vector(1793232000)
     labels:
@@ -4610,7 +4671,7 @@ groups:
       ciclo: '5.2'
       ultimo: '7.4'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: traefik
   - record: vigia_ciclo_aviso_dias
@@ -4621,14 +4682,20 @@ groups:
     expr: vector(1)
     labels:
       producto: traefik
+      ciclo: '3.8'
+      ultimo: '3.8'
+  - record: vigia_ciclo_info
+    expr: vector(1)
+    labels:
+      producto: traefik
       ciclo: '3.7'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_info
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '3.6'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1786838400)
     labels:
@@ -4639,7 +4706,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '3.5'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1762473600)
     labels:
@@ -4650,7 +4717,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '3.4'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1753228800)
     labels:
@@ -4661,7 +4728,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '3.3'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1746403200)
     labels:
@@ -4672,7 +4739,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '3.2'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1736121600)
     labels:
@@ -4683,7 +4750,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '3.1'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1730073600)
     labels:
@@ -4694,7 +4761,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '3.0'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1721001600)
     labels:
@@ -4705,7 +4772,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.11'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1788739200)
     labels:
@@ -4716,7 +4783,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.10'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1707696000)
     labels:
@@ -4727,7 +4794,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.9'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1682294400)
     labels:
@@ -4738,7 +4805,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.8'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1664755200)
     labels:
@@ -4749,7 +4816,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.7'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1656460800)
     labels:
@@ -4760,7 +4827,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.6'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1653350400)
     labels:
@@ -4771,7 +4838,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.5'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1642982400)
     labels:
@@ -4782,7 +4849,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.4'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1629158400)
     labels:
@@ -4793,7 +4860,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.3'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1611014400)
     labels:
@@ -4804,7 +4871,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.2'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1600819200)
     labels:
@@ -4815,7 +4882,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.1'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1585094400)
     labels:
@@ -4826,7 +4893,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '2.0'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1576022400)
     labels:
@@ -4837,7 +4904,7 @@ groups:
     labels:
       producto: traefik
       ciclo: '1.7'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1640908800)
     labels:
@@ -4847,124 +4914,130 @@ groups:
     expr: vector(1)
     labels:
       producto: traefik
+      ciclo: '3.7'
+      ultimo: '3.8'
+  - record: vigia_ciclo_superado
+    expr: vector(1)
+    labels:
+      producto: traefik
       ciclo: '3.6'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '3.5'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '3.4'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '3.3'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '3.2'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '3.1'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '3.0'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.11'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.10'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.9'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.8'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.7'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.6'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.5'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.4'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.3'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.2'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.1'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '2.0'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: traefik
       ciclo: '1.7'
-      ultimo: '3.7'
+      ultimo: '3.8'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: truenas
   - record: vigia_ciclo_aviso_dias
@@ -4975,20 +5048,26 @@ groups:
     expr: vector(1)
     labels:
       producto: truenas
+      ciclo: '27'
+      ultimo: '27'
+  - record: vigia_ciclo_info
+    expr: vector(1)
+    labels:
+      producto: truenas
       ciclo: '25.10'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclo_info
     expr: vector(1)
     labels:
       producto: truenas
       ciclo: '25.04'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclo_info
     expr: vector(1)
     labels:
       producto: truenas
       ciclo: '24.10'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1754524800)
     labels:
@@ -4999,7 +5078,7 @@ groups:
     labels:
       producto: truenas
       ciclo: '24.04'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1793232000)
     labels:
@@ -5010,7 +5089,7 @@ groups:
     labels:
       producto: truenas
       ciclo: '23.10'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1793232000)
     labels:
@@ -5020,28 +5099,34 @@ groups:
     expr: vector(1)
     labels:
       producto: truenas
+      ciclo: '25.10'
+      ultimo: '27'
+  - record: vigia_ciclo_superado
+    expr: vector(1)
+    labels:
+      producto: truenas
       ciclo: '25.04'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: truenas
       ciclo: '24.10'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: truenas
       ciclo: '24.04'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: truenas
       ciclo: '23.10'
-      ultimo: '25.10'
+      ultimo: '27'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: ubuntu
   - record: vigia_ciclo_aviso_dias
@@ -5055,7 +5140,7 @@ groups:
       ciclo: '26.10'
       ultimo: '26.04'
   - record: vigia_ciclo_fin_soporte_timestamp
-    expr: vector(1814400000)
+    expr: vector(1815609600)
     labels:
       producto: ubuntu
       ciclo: '26.10'
@@ -5802,7 +5887,7 @@ groups:
       ciclo: '4.10'
       ultimo: '26.04'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: valkey
   - record: vigia_ciclo_aviso_dias
@@ -5813,8 +5898,19 @@ groups:
     expr: vector(1)
     labels:
       producto: valkey
+      ciclo: '9.2'
+      ultimo: '9.2'
+  - record: vigia_ciclo_fin_soporte_timestamp
+    expr: vector(1952812800)
+    labels:
+      producto: valkey
+      ciclo: '9.2'
+  - record: vigia_ciclo_info
+    expr: vector(1)
+    labels:
+      producto: valkey
       ciclo: '9.1'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1936915200)
     labels:
@@ -5825,7 +5921,7 @@ groups:
     labels:
       producto: valkey
       ciclo: '9.0'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1855699200)
     labels:
@@ -5836,7 +5932,7 @@ groups:
     labels:
       producto: valkey
       ciclo: '8.1'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1901145600)
     labels:
@@ -5847,7 +5943,7 @@ groups:
     labels:
       producto: valkey
       ciclo: '8.0'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1820966400)
     labels:
@@ -5858,7 +5954,7 @@ groups:
     labels:
       producto: valkey
       ciclo: '7.2'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclo_fin_soporte_timestamp
     expr: vector(1870992000)
     labels:
@@ -5868,28 +5964,34 @@ groups:
     expr: vector(1)
     labels:
       producto: valkey
+      ciclo: '9.1'
+      ultimo: '9.2'
+  - record: vigia_ciclo_superado
+    expr: vector(1)
+    labels:
+      producto: valkey
       ciclo: '9.0'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: valkey
       ciclo: '8.1'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: valkey
       ciclo: '8.0'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclo_superado
     expr: vector(1)
     labels:
       producto: valkey
       ciclo: '7.2'
-      ultimo: '9.1'
+      ultimo: '9.2'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: windows-server
   - record: vigia_ciclo_aviso_dias
@@ -6333,7 +6435,7 @@ groups:
       ciclo: '2000'
       ultimo: '2025'
   - record: vigia_ciclos_catalogo_timestamp
-    expr: vector(1794700800)
+    expr: vector(1796860800)
     labels:
       producto: windows
   - record: vigia_ciclo_aviso_dias

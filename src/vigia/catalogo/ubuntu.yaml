@@ -13,11 +13,11 @@ ejemplos:
   '22.04': '22.04'
 ejemplos_imagen: {}
 aviso_version: true
-comprobado: '2026-11-15'
+comprobado: '2026-12-10'
 ciclos:
 - ciclo: '26.10'
   publicado: '2026-10-15'
-  fin_soporte: '2027-07-01'
+  fin_soporte: '2027-07-15'
   ultima_version: '26.10'
   lts: false
 - ciclo: '26.04'

@@ -15,15 +15,15 @@ ejemplos_imagen:
   nginx:stable-alpine: null
 aviso_dias: 30
 aviso_version: false
-comprobado: '2026-11-15'
+comprobado: '2026-12-10'
 ciclos:
 - ciclo: '1.31'
   publicado: '2026-05-13'
-  ultima_version: 1.31.8
+  ultima_version: 1.31.11
   lts: false
 - ciclo: '1.30'
   publicado: '2026-04-14'
-  ultima_version: 1.30.6
+  ultima_version: 1.30.9
   lts: false
 - ciclo: '1.29'
   publicado: '2025-06-24'

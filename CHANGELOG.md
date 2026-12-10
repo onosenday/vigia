@@ -1,5 +1,25 @@
 # Cambios
 
+## 0.5.8 (2026-12-10)
+
+Al actualizar un sitio: nada cambia en `site.yaml` si no se quiere lo nuevo. Tras `vigia deploy`, el bot se recompila
+(métricas de decisiones); Grafana recarga paneles y alertas.
+
+- **Nuevo**: bloqueos de cuenta y fallos de credenciales de los controladores de dominio
+  ([docs/eventos-seguridad.md](docs/eventos-seguridad.md)). Con `windows_exporter.eventos_seguridad` (y
+  `textfile: true`) en el DC y el script de la doc como tarea programada cada 5 minutos, avisa si en `ventana_min`
+  hay más de `bloqueos_max` bloqueos (4740, crítica) o de `fallos_max` fallos (4625, 4771 y 4776 fallidos), o si
+  el script deja de leer. Solo recuentos, sin cuentas ni IPs. Fila nueva en «Equipos Windows» (vigia-cmj.15).
+- **Nuevo**: tabla «Decidido» en el panel «Mantenimiento», con cada decisión de `decisiones.yaml` y su estado
+  (vigente, obsoleta, vencida), el mismo que en `/pendientes` (vigia-cmj.16).
+- **Nuevo**: `vigia decidir`: elige una línea de lo pendiente sin decidir (del Prometheus del sitio), pide motivo,
+  fecha de revisión y referencia, la añade a `decisiones.yaml` y ofrece desplegar el monitor (vigia-cmj.16).
+- **Arreglo**: `vigia-tarea.ps1` (docs/tareas.md) pasa los argumentos extra tal cual: sin ninguno, la orden ya no
+  recibe uno vacío, y uno solo ya no se parte en caracteres. **Hay que sustituir el script en los equipos Windows
+  que lo tengan**: no se despliega solo (vigia-cmj.14).
+- **Catálogo** refrescado (PostgreSQL 19, MariaDB 13.1, Traefik 3.8, Redis 8.12, Valkey 9.2, TrueNAS 27 y versiones
+  menores).
+
 ## 0.5.7 (2026-11-15)
 
 Al actualizar un sitio: nada cambia en `site.yaml`. Tras `vigia deploy`, netinv se recompila y escucha solo en la IP

@@ -15,28 +15,35 @@ ejemplos_imagen:
   docker.io/library/redis:8: null
   redis:latest: null
 aviso_version: true
-comprobado: '2026-11-15'
+comprobado: '2026-12-10'
 ciclos:
+- ciclo: '8.12'
+  publicado: '2026-11-22'
+  ultima_version: 8.12.2
+  lts: false
 - ciclo: '8.10'
   publicado: '2026-07-29'
-  ultima_version: 8.10.3
+  ultima_version: 8.10.5
   lts: false
 - ciclo: '8.8'
   publicado: '2026-05-25'
-  ultima_version: 8.8.4
+  fin_soporte: '2027-01-29'
+  ultima_version: 8.8.6
   lts: false
 - ciclo: '8.6'
   publicado: '2026-02-11'
-  ultima_version: 8.6.8
+  fin_soporte: '2026-11-25'
+  ultima_version: 8.6.10
   lts: false
 - ciclo: '8.4'
   publicado: '2025-11-18'
-  ultima_version: 8.4.8
+  fin_soporte: '2026-08-10'
+  ultima_version: 8.4.10
   lts: false
 - ciclo: '8.2'
   publicado: '2025-08-04'
   fin_soporte: '2030-09-01'
-  ultima_version: 8.2.11
+  ultima_version: 8.2.13
   lts: false
 - ciclo: '8.0'
   publicado: '2025-05-02'

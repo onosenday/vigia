@@ -14,17 +14,17 @@ ejemplos_imagen:
   mongo:7.0: '7.0'
   mongo:7: null
 aviso_version: true
-comprobado: '2026-11-15'
+comprobado: '2026-12-10'
 ciclos:
 - ciclo: '9.0'
   publicado: '2026-09-30'
   fin_soporte: '2031-10-31'
-  ultima_version: 9.0.8
+  ultima_version: 9.0.9
   lts: false
 - ciclo: '8.3'
   publicado: '2026-05-31'
   fin_soporte: '2029-10-31'
-  ultima_version: 8.3.17
+  ultima_version: 8.3.18
   lts: false
 - ciclo: '8.2'
   publicado: '2025-09-30'
@@ -39,7 +39,7 @@ ciclos:
 - ciclo: '8.0'
   publicado: '2024-10-31'
   fin_soporte: '2029-10-31'
-  ultima_version: 8.0.38
+  ultima_version: 8.0.40
   lts: false
 - ciclo: '7.3'
   publicado: '2024-03-31'
@@ -59,7 +59,7 @@ ciclos:
 - ciclo: '7.0'
   publicado: '2023-08-31'
   fin_soporte: '2027-08-31'
-  ultima_version: 7.0.48
+  ultima_version: 7.0.50
   lts: false
 - ciclo: '6.3'
   publicado: '2023-04-30'

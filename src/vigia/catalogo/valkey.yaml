@@ -14,30 +14,35 @@ ejemplos_imagen:
   valkey/valkey:8.1-alpine: '8.1'
   docker.io/valkey/valkey:8-alpine: null
 aviso_version: true
-comprobado: '2026-11-15'
+comprobado: '2026-12-10'
 ciclos:
+- ciclo: '9.2'
+  publicado: '2026-11-19'
+  fin_soporte: '2031-11-19'
+  ultima_version: 9.2.2
+  lts: false
 - ciclo: '9.1'
   publicado: '2026-05-19'
   fin_soporte: '2031-05-19'
-  ultima_version: 9.1.3
+  ultima_version: 9.1.5
   lts: false
 - ciclo: '9.0'
   publicado: '2025-10-21'
   fin_soporte: '2028-10-21'
-  ultima_version: 9.0.7
+  ultima_version: 9.0.9
   lts: false
 - ciclo: '8.1'
   publicado: '2025-03-31'
   fin_soporte: '2030-03-31'
-  ultima_version: 8.1.11
+  ultima_version: 8.1.13
   lts: false
 - ciclo: '8.0'
   publicado: '2024-09-15'
   fin_soporte: '2027-09-15'
-  ultima_version: 8.0.12
+  ultima_version: 8.0.14
   lts: false
 - ciclo: '7.2'
   publicado: '2024-04-16'
   fin_soporte: '2029-04-16'
-  ultima_version: 7.2.15
+  ultima_version: 7.2.17
   lts: false
