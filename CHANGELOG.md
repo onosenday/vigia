@@ -4,7 +4,13 @@
 
 - **Nuevo**: `vigia infografia`: un HTML autocontenido con indicadores, esquema de capas y una tarjeta por equipo
   (estado, hardware, medidores, servicios y contenedores), sacado de `site.yaml` y del Prometheus del sitio
-  ([docs/infografia.md](docs/infografia.md)). Fase 1: solo lo automático (vigia-cmj.17).
+  ([docs/infografia.md](docs/infografia.md)), con bloque opcional `infografia:` en `site.yaml` (capas, rol, hardware
+  que no se mide, URL y categoría de cada servicio, flechas y notas), catálogo de categorías de servicios,
+  `--compartir` (genera la versión sin IPs, MAC, URLs ni nombres internos y aborta si queda alguno) y `--huecos`
+  (vigia-cmj.17).
+- **Nuevo**: skill `vigia-infografia` (`vigia skill`): genera la infografía, revisa huecos, propone el bloque
+  `infografia:` y saca la versión para compartir.
+- **Cambio**: `vigia new-site` añade `infografia*.html` al `.gitignore` del sitio.
 - **Cambio**: el node_exporter que despliega vigia activa `--collector.cpu.info` (modelo de CPU). Con
   `gestion: externo`, añadirlo a mano si se quiere el modelo en la infografía.
 

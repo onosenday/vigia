@@ -8,16 +8,23 @@ Si una consulta falla, se sigue sin ese dato (el medidor o la línea se omite) y
 from __future__ import annotations
 
 import base64
+import dataclasses
 import datetime as dt
+import functools
+import ipaddress
+import re
 from dataclasses import dataclass, field
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import jinja2
+import yaml
 
 from vigia import __version__
 from vigia.bot.fuentes import FuenteError, Prometheus
-from vigia.model import DeviceType, Host, Site
+from vigia.model import DeviceType, Host, InfoHost, Site, Vip
 from vigia.render import _load_template
 
 FS_LOCAL = 'fstype=~"ext[234]|xfs|btrfs|zfs|f2fs"'
@@ -208,6 +215,45 @@ def recoger(prom: Prometheus | None, ahora: dt.datetime) -> Medidas:
     return m
 
 
+# --- catálogo de categorías -------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Catalogo:
+    categorias: dict[str, str]
+    """id → nombre visible, en el orden de los grupos de chips."""
+    servicios: dict[str, tuple[str, str | None]]
+    """clave → (categoría, nombre visible)."""
+
+
+@functools.cache
+def catalogo() -> Catalogo:
+    data = yaml.safe_load(files("vigia").joinpath("categorias.yaml").read_text(encoding="utf-8"))
+    return Catalogo(
+        dict(data["categorias"]),
+        {str(k): (v["categoria"], v.get("nombre")) for k, v in data["servicios"].items()},
+    )
+
+
+def clave_imagen(imagen: str) -> str:
+    """`registro/ruta/nombre:etiqueta@sha256:…` → `nombre`."""
+    sin_digest = imagen.split("@", 1)[0]
+    ultimo = sin_digest.rsplit("/", 1)[-1]
+    return ultimo.split(":", 1)[0].lower()
+
+
+def _en_catalogo(nombre: str, imagen: str | None) -> tuple[str, tuple[str, str | None]] | None:
+    """(clave, entrada) por imagen, nombre entero o una palabra del nombre."""
+    cat = catalogo().servicios
+    bajo = nombre.lower()
+    candidatos = [clave_imagen(imagen)] if imagen else []
+    candidatos += [bajo, re.sub(r"[^a-z0-9]", "", bajo), *re.split(r"[^a-z0-9-]+", bajo)]
+    for c in candidatos:
+        if c in cat:
+            return c, cat[c]
+    return None
+
+
 # --- capas ------------------------------------------------------------------------------------------
 
 
@@ -226,11 +272,16 @@ CAPAS = (
     Capa("puntual", "Puntual y periféricos", "#868e96"),
 )
 _CAPA = {c.id: c for c in CAPAS}
+PALETA = ("#e8590c", "#0ca678", "#f08c00", "#ae3ec9", "#1098ad", "#5c940d")
+"""Colores de las capas declaradas con un id que no es de los fijos."""
 
 
 def capa_de(s: Site, h: Host) -> str:
-    """Capa por defecto: equipos de red; core si comparte grupo con una VIP; almacén los NAS; servicios
-    los servidores; el resto, puntual."""
+    """Capa de un host: la declarada en `infografia.capas` o, si no, la por defecto: equipos de red; core si
+    comparte grupo con una VIP; almacén los NAS; servicios los servidores; el resto, puntual."""
+    for c in s.infografia.capas:
+        if h.id in c.hosts:
+            return c.id
     if h.tipo in (DeviceType.router, DeviceType.switch, DeviceType.ap):
         return "red"
     if h.grupo and h.grupo in {v.grupo for v in s.vips}:
@@ -241,6 +292,32 @@ def capa_de(s: Site, h: Host) -> str:
     if grupo == "servidor":
         return "servicios"
     return "puntual"
+
+
+def _capa_vip(s: Site, vip_id: str) -> str:
+    for c in s.infografia.capas:
+        if vip_id in c.hosts:
+            return c.id
+    return "core"
+
+
+def capas(s: Site) -> list[Capa]:
+    """Las declaradas, en su orden, y detrás las por defecto que no se han declarado."""
+    out = []
+    extra = iter(PALETA * 10)
+    for c in s.infografia.capas:
+        fija = _CAPA.get(c.id)
+        out.append(Capa(c.id, c.nombre, c.color or (fija.color if fija else next(extra))))
+    declaradas = {c.id for c in out}
+    return out + [c for c in CAPAS if c.id not in declaradas]
+
+
+def _orden(s: Site, x_id: str, por_defecto: int) -> int:
+    """Posición dentro de su capa: la de `infografia.capas[].hosts` o, si no, la de `hosts:`."""
+    for c in s.infografia.capas:
+        if x_id in c.hosts:
+            return c.hosts.index(x_id)
+    return 1000 + por_defecto
 
 
 # --- presentación -----------------------------------------------------------------------------------
@@ -270,9 +347,7 @@ def _almacen(total: float | None, libre: float | None) -> str | None:
     return f"{_bytes(total)} · {100 * (total - libre) / total:.0f} % usado"
 
 
-def _pct(usado: float | None, total: float | None) -> float | None:
-    if usado is None or not total:
-        return None
+def _pct(usado: float, total: float) -> float:
     return max(0.0, min(100.0, 100 * usado / total))
 
 
@@ -290,17 +365,20 @@ class Chip:
     estado: str
     url: str | None = None
     detalle: str = ""
+    categoria: str = "otros"
+    origen_url: str | None = None
+    """declarada, web, ip o None (sin enlace): para `huecos`."""
+    clave: str = ""
+    """Clave para `infografia.servicios` (nombre del servicio o del contenedor)."""
 
 
 def _medidores(hm: HostMedido) -> list[Medidor]:
     out = []
     if hm.ram_total and hm.ram_libre is not None:
         p = _pct(hm.ram_total - hm.ram_libre, hm.ram_total)
-        assert p is not None
         out.append(Medidor("RAM", p, f"{p:.0f} % de {_bytes(hm.ram_total)}", p >= UMBRAL_PCT))
     if hm.raiz_total and hm.raiz_libre is not None:
         p = _pct(hm.raiz_total - hm.raiz_libre, hm.raiz_total)
-        assert p is not None
         out.append(Medidor("Disco", p, f"{p:.0f} % de {_bytes(hm.raiz_total)}", p >= UMBRAL_PCT))
     if hm.temp is not None:
         p = max(0.0, min(100.0, hm.temp))
@@ -311,16 +389,93 @@ def _medidores(hm: HostMedido) -> list[Medidor]:
     return out
 
 
-def _url_servicio(url: str) -> str | None:
-    """Solo las URL http(s) son enlace; host:puerto (TCP) no."""
-    return url if url.startswith(("http://", "https://")) else None
-
-
 def _es_propio(s: Site, nombre: str) -> bool:
     pref = s.monitor.prefijo_contenedores
     if pref and nombre.startswith(pref):
         return True
     return nombre in PROPIOS
+
+
+def _webs_por_nombre(s: Site) -> dict[str, str]:
+    return {w.nombre.lower(): w.url for w in s.web.objetivos}
+
+
+def _chip_servicio(s: Site, m: Medidas, nombre: str, url: str) -> tuple[Chip, str | None] | None:
+    """Chip de un servicio de `servicios:` y su clave de catálogo (para cruzarlo con los contenedores)."""
+    inf = s.infografia.servicios.get(nombre)
+    if inf and inf.ocultar:
+        return None
+    en_cat = _en_catalogo(nombre, None)
+    webs = _webs_por_nombre(s)
+    visible = inf.nombre if inf and inf.nombre else nombre
+    enlace: str | None
+    origen: str | None
+    if inf and inf.url:
+        enlace, origen = inf.url, "declarada"
+    elif nombre.lower() in webs or visible.lower() in webs:
+        enlace, origen = webs.get(nombre.lower()) or webs[visible.lower()], "web"
+    elif url.startswith(("http://", "https://")):
+        enlace, origen = url, "ip"
+    else:
+        enlace, origen = None, None
+    categoria = (inf.categoria if inf else None) or (en_cat[1][0] if en_cat else "otros")
+    chip = Chip(visible, _estado(m.servicios.get(nombre)), enlace, url, categoria, origen, nombre)
+    return chip, (en_cat[0] if en_cat else None)
+
+
+def _chip_contenedor(s: Site, nombre: str, imagen: str) -> tuple[Chip, str | None] | None:
+    inf = s.infografia.servicios.get(nombre)
+    if inf and inf.ocultar:
+        return None
+    en_cat = _en_catalogo(nombre, imagen)
+    if inf and inf.categoria:
+        categoria = inf.categoria
+    elif _es_propio(s, nombre):
+        categoria = "monitorizacion"
+    else:
+        categoria = en_cat[1][0] if en_cat else "otros"
+    visible = (inf.nombre if inf else None) or (en_cat[1][1] if en_cat else None) or nombre
+    enlace: str | None
+    origen: str | None
+    if inf and inf.url:
+        enlace, origen = inf.url, "declarada"
+    else:
+        enlace = _webs_por_nombre(s).get(visible.lower()) or _webs_por_nombre(s).get(nombre.lower())
+        origen = "web" if enlace else None
+    chip = Chip(visible, "sin", enlace, imagen, categoria, origen, nombre)
+    return chip, (en_cat[0] if en_cat else nombre.lower())
+
+
+def _grupos(s: Site, m: Medidas, x_id: str, hm: HostMedido) -> list[tuple[str, list[Chip]]]:
+    """Chips por categoría. Un contenedor que es el mismo producto que un servicio con sonda del host
+    (misma clave de catálogo o mismo nombre) no se repite: su imagen va al tooltip del servicio."""
+    chips: list[Chip] = []
+    claves: dict[str, int] = {}
+    for sv in s.servicios:
+        if sv.host != x_id:
+            continue
+        r = _chip_servicio(s, m, sv.nombre, sv.url)
+        if r is None:
+            continue
+        chips.append(r[0])
+        for k in (r[1], sv.nombre.lower()):
+            if k:
+                claves.setdefault(k, len(chips) - 1)
+    for nombre, imagen in hm.contenedores:
+        r = _chip_contenedor(s, nombre, imagen)
+        if r is None:
+            continue
+        chip, clave = r
+        i = claves.get(clave or "", claves.get(nombre.lower()))
+        if i is not None:
+            c = chips[i]
+            chips[i] = dataclasses.replace(c, detalle=f"{c.detalle} · {imagen}" if c.detalle else imagen)
+            continue
+        chips.append(chip)
+    nombres = catalogo().categorias
+    orden = {c: i for i, c in enumerate(nombres)}
+    cats = sorted({c.categoria for c in chips}, key=lambda c: (orden.get(c, len(orden)), c))
+    return [(nombres.get(c, c.capitalize()), [x for x in chips if x.categoria == c]) for c in cats]
 
 
 @dataclass
@@ -332,10 +487,12 @@ class Tarjeta:
     capa: Capa
     estado: str
     ips: list[str]
+    rol: str | None
     hardware: list[tuple[str, str]]
     medidores: list[Medidor]
     grupos: list[tuple[str, list[Chip]]]
     pie: list[str]
+    orden: int = 0
 
 
 ICONOS = {
@@ -352,39 +509,30 @@ ICONOS = {
 }
 
 
-def _servicios_de(s: Site, m: Medidas, host_id: str) -> list[Chip]:
-    return [
-        Chip(sv.nombre, _estado(m.servicios.get(sv.nombre)), _url_servicio(sv.url), sv.url)
-        for sv in s.servicios
-        if sv.host == host_id
-    ]
-
-
-def _tarjeta(s: Site, m: Medidas, h: Host) -> Tarjeta:
+def _tarjeta(s: Site, m: Medidas, h: Host, capas_: dict[str, Capa] | None = None, i: int = 0) -> Tarjeta:
     hm = m.hosts.get(h.display_name, HostMedido())
+    ih = s.infografia.hosts.get(h.id) or InfoHost()
+    cpu = hm.cpu or ih.cpu
     hw = [
         (k, v)
         for k, v in (
-            ("Equipo", hm.equipo),
-            ("CPU", f"{hm.cpu} · {hm.nucleos} núcleos" if hm.cpu and hm.nucleos else hm.cpu),
+            ("Equipo", hm.equipo or ih.equipo),
+            ("CPU", f"{cpu} · {hm.nucleos} núcleos" if cpu and hm.nucleos else cpu),
+            ("Discos", " · ".join(ih.discos) or None),
+            ("GPU", ih.gpu),
             ("Sistema", " · ".join(x for x in (hm.sistema, hm.kernel) if x) or None),
             ("Almacén", _almacen(hm.almacen_total, hm.almacen_libre)),
         )
         if v
     ]
-    grupos: list[tuple[str, list[Chip]]] = []
-    if serv := _servicios_de(s, m, h.id):
-        grupos.append(("Servicios", serv))
-    propios = [Chip(n, "sin", None, img) for n, img in hm.contenedores if _es_propio(s, n)]
-    otros = [Chip(n, "sin", None, img) for n, img in hm.contenedores if not _es_propio(s, n)]
-    if otros:
-        grupos.append(("Contenedores", otros))
-    if propios:
-        grupos.append(("Monitorización", propios))
     pie = []
     if hm.contenedores:
         pie.append(f"{len(hm.contenedores)} contenedores")
-    capa = _CAPA[capa_de(s, h)]
+    if ih.consumo_w is not None:
+        pie.append(f"≈ {ih.consumo_w:g} W")
+    if ih.nota:
+        pie.append(ih.nota)
+    capa = (capas_ or {c.id: c for c in capas(s)})[capa_de(s, h)]
     return Tarjeta(
         id=h.id,
         nombre=h.display_name,
@@ -393,33 +541,39 @@ def _tarjeta(s: Site, m: Medidas, h: Host) -> Tarjeta:
         capa=capa,
         estado=_estado(hm.up, hm.ping),
         ips=h.ips,
+        rol=ih.rol,
         hardware=hw,
         medidores=_medidores(hm),
-        grupos=grupos,
+        grupos=_grupos(s, m, h.id, hm),
         pie=pie,
+        orden=_orden(s, h.id, i),
     )
 
 
-def _tarjeta_vip(s: Site, m: Medidas, vip_id: str) -> Tarjeta:
-    v = next(x for x in s.vips if x.id == vip_id)
-    serv = _servicios_de(s, m, v.id)
+def _tarjeta_vip(s: Site, m: Medidas, vip: Vip, capas_: dict[str, Capa], i: int) -> Tarjeta:
     return Tarjeta(
-        id=v.id,
-        nombre=v.nombre,
+        id=vip.id,
+        nombre=vip.nombre,
         tipo="vip",
         icono="vip",
-        capa=_CAPA["core"],
-        estado=_estado(m.hosts.get(v.nombre, HostMedido()).ping),
-        ips=[v.ip],
+        capa=capas_[_capa_vip(s, vip.id)],
+        estado=_estado(m.hosts.get(vip.nombre, HostMedido()).ping),
+        ips=[vip.ip],
+        rol=None,
         hardware=[],
         medidores=[],
-        grupos=[("Servicios", serv)] if serv else [],
+        grupos=_grupos(s, m, vip.id, HostMedido()),
         pie=["IP virtual"],
+        orden=_orden(s, vip.id, i),
     )
+
+
+# --- esquema ----------------------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class Caja:
+    id: str
     x: float
     y: float
     w: float
@@ -431,6 +585,15 @@ class Caja:
 
 
 @dataclass(frozen=True)
+class Enlace:
+    d: str
+    """Trazo SVG (`path`)."""
+    tx: float
+    ty: float
+    texto: str
+
+
+@dataclass(frozen=True)
 class Esquema:
     ancho: int
     alto: int
@@ -438,41 +601,128 @@ class Esquema:
     flechas: list[tuple[float, float, float, float]]
     etiquetas: list[tuple[float, str, str]]
     """(y, texto, color) de cada fila."""
+    enlaces: list[Enlace]
 
 
-def _esquema(s: Site, tarjetas: list[Tarjeta]) -> Esquema:
-    """Filas: Internet → red → core → servicios y almacén → puntual. Cajas de igual ancho, centradas."""
-    ancho, margen, alto_caja, paso = 1000, 130, 34, 60
-    filas: list[tuple[str, str, list[Tarjeta | None]]] = [("Internet", "#495057", [None])]
-    por_capa = {c.id: [t for t in tarjetas if t.capa.id == c.id] for c in CAPAS}
-    filas.append(("Red", _CAPA["red"].color, list(por_capa["red"])))
-    filas.append(("Core", _CAPA["core"].color, list(por_capa["core"])))
-    medio = por_capa["servicios"] + por_capa["almacen"]
-    filas.append(("Servicios · Almacén", _CAPA["servicios"].color, list(medio)))
-    filas.append(("Puntual", _CAPA["puntual"].color, list(por_capa["puntual"])))
-    filas = [f for f in filas if f[2]]
+def _filas(secciones: list[tuple[Capa, list[Tarjeta]]]) -> list[tuple[str, str, list[Tarjeta]]]:
+    """Una fila por capa; servicios y almacén seguidas comparten fila."""
+    filas: list[tuple[str, str, list[Tarjeta]]] = []
+    previa = ""
+    for capa, ts in secciones:
+        if filas and {previa, capa.id} == {"servicios", "almacen"}:
+            texto, color, elems = filas[-1]
+            filas[-1] = (f"{texto} · {capa.nombre}", color, elems + ts)
+        else:
+            filas.append((capa.nombre, capa.color, list(ts)))
+        previa = capa.id
+    return filas
+
+
+def _esquema(s: Site, secciones: list[tuple[Capa, list[Tarjeta]]]) -> Esquema:
+    """Internet arriba y una fila por capa, con cajas de igual ancho y centradas; aparte, los enlaces."""
+    ancho, margen, alto_caja, paso = 1000, 150, 34, 60
+    internet = Tarjeta("", "Internet", "", "", Capa("", "", "#495057"), "sin", [], None, [], [], [], [])
+    filas = [("Internet", "#495057", [internet]), *_filas(secciones)]
     cajas: list[Caja] = []
     flechas: list[tuple[float, float, float, float]] = []
     etiquetas: list[tuple[float, str, str]] = []
-    centro_anterior: tuple[float, float] | None = None
     util = ancho - margen - 10
+    centro = margen + util / 2
     for i, (texto, color, elems) in enumerate(filas):
         y = 10 + i * paso
         n = len(elems)
         w = min(150.0, (util - 8 * (n - 1)) / n)
-        total = n * w + 8 * (n - 1)
-        x0 = margen + (util - total) / 2
+        x0 = margen + (util - (n * w + 8 * (n - 1))) / 2
         etiquetas.append((y + alto_caja / 2, texto, color))
         for j, t in enumerate(elems):
-            x = x0 + j * (w + 8)
-            if t is None:
-                cajas.append(Caja(x, y, w, alto_caja, "Internet", "", "sin", "#495057"))
-            else:
-                cajas.append(Caja(x, y, w, alto_caja, t.nombre, t.ips[0], t.estado, t.capa.color))
-        if centro_anterior is not None:
-            flechas.append((centro_anterior[0], centro_anterior[1], ancho / 2 + margen / 2 - 5, y - 2))
-        centro_anterior = (ancho / 2 + margen / 2 - 5, y + alto_caja + 2)
-    return Esquema(ancho, 10 + len(filas) * paso - (paso - alto_caja) + 10, cajas, flechas, etiquetas)
+            ip = t.ips[0] if t.ips else ""
+            cajas.append(Caja(t.id, x0 + j * (w + 8), y, w, alto_caja, t.nombre, ip, t.estado, t.capa.color))
+        if i:
+            flechas.append((centro, y - paso + alto_caja + 2, centro, y - 2))
+    por_id = {c.id: c for c in cajas if c.id}
+    enlaces = []
+    for e in s.infografia.enlaces:
+        a, b = por_id.get(e.de), por_id.get(e.a)
+        if a is None or b is None:
+            continue
+        if a.y == b.y:  # misma fila: arco por debajo de las cajas, que no tapa las de en medio
+            izq, der = (a, b) if a.x < b.x else (b, a)
+            x1, x2, yb = izq.x + izq.w / 2, der.x + der.w / 2, a.y + a.h
+            d = f"M{x1:.1f} {yb:.1f} Q{(x1 + x2) / 2:.1f} {yb + 24:.1f} {x2:.1f} {yb:.1f}"
+            enlaces.append(Enlace(d, x1 + (x2 - x1) * 0.18, yb + 13, e.texto))  # el centro es de la flecha
+        else:
+            arr, aba = (a, b) if a.y < b.y else (b, a)
+            x1, y1, x2, y2 = arr.x + arr.w / 2, arr.y + arr.h, aba.x + aba.w / 2, aba.y
+            d = f"M{x1:.1f} {y1:.1f} L{x2:.1f} {y2:.1f}"
+            enlaces.append(Enlace(d, (x1 + x2) / 2 + 4, (y1 + y2) / 2, e.texto))
+    alto = 10 + len(filas) * paso - (paso - alto_caja) + 10
+    return Esquema(ancho, alto, cajas, flechas, etiquetas, enlaces)
+
+
+# --- modo compartir ---------------------------------------------------------------------------------
+
+OCULTO = "•••"
+_IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
+_IPV6 = re.compile(r"(?<![\w:])(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{0,4}(?![\w:])")
+_MAC = re.compile(r"(?<![\w:-])(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}(?![\w:-])")
+
+
+def _nombres_privados(s: Site) -> list[str]:
+    """Dominio interno, nombres de host de las URLs del sitio y literales de `compartir.ocultar`."""
+    urls = [w.url for w in s.web.objetivos] + [sv.url for sv in s.servicios if "://" in sv.url]
+    urls += [o.url for o in s.externos.objetivos if o.url] + [s.monitor.grafana_url]
+    urls += [i.url for i in s.infografia.servicios.values() if i.url]
+    nombres = {urlsplit(u).hostname or "" for u in urls}
+    nombres |= {o.host for o in s.externos.objetivos if o.host}
+    nombres |= {s.red.dominio, *s.infografia.compartir.ocultar}
+    out = set()
+    for n in nombres:
+        try:
+            ipaddress.ip_address(n)
+        except ValueError:
+            out.add(n)
+    return sorted(
+        out, key=lambda n: (-len(n), n)
+    )  # los largos antes: «a.ejemplo.lan» antes que «ejemplo.lan»
+
+
+def _limpiar(v: Any, privados: list[str]) -> Any:
+    """Quita IPs, MAC y nombres privados de todo texto del contexto (recorre dataclasses, listas y dicts)."""
+    if isinstance(v, str):
+        for n in privados:
+            v = re.sub(re.escape(n), OCULTO, v, flags=re.IGNORECASE)
+        return _MAC.sub(OCULTO, _IPV6.sub(OCULTO, _IPV4.sub(OCULTO, v)))
+    if dataclasses.is_dataclass(v) and not isinstance(v, type):
+        return dataclasses.replace(
+            v, **{f.name: _limpiar(getattr(v, f.name), privados) for f in dataclasses.fields(v)}
+        )
+    if isinstance(v, list):
+        return [_limpiar(x, privados) for x in v]
+    if isinstance(v, tuple):
+        return tuple(_limpiar(x, privados) for x in v)
+    return v
+
+
+def _sin_enlaces(t: Tarjeta) -> Tarjeta:
+    grupos = [(g, [dataclasses.replace(c, url=None, detalle="") for c in cs]) for g, cs in t.grupos]
+    return dataclasses.replace(t, ips=[], grupos=grupos)
+
+
+def fugas(html: str, s: Site, secretos: dict[str, str], nombres_secretos: set[str]) -> list[str]:
+    """Qué dato privado queda en la versión para compartir (debe ser nada). Nunca devuelve un secreto."""
+    from vigia.deploy import check_no_secrets  # noqa: PLC0415
+
+    texto = re.sub(r"data:image/[a-z+]+;base64,[A-Za-z0-9+/=]+", "", html)  # el logo
+    out = [f"IP {x}" for x in sorted(set(_IPV4.findall(texto)))]
+    out += [f"IPv6 {x}" for x in sorted(set(_IPV6.findall(texto)))]
+    out += [f"MAC {x}" for x in sorted(set(_MAC.findall(texto)))]
+    out += [f"«{n}»" for n in _nombres_privados(s) if n.lower() in texto.lower()]
+    if check_no_secrets({"html": texto.encode()}, secretos, nombres_secretos):
+        out.append("el valor de un secreto del fichero de entorno")
+    return out
+
+
+# --- generación -------------------------------------------------------------------------------------
 
 
 def _logo(site_root: Path, s: Site) -> str | None:
@@ -484,7 +734,7 @@ def _logo(site_root: Path, s: Site) -> str | None:
 
 
 def _env() -> jinja2.Environment:
-    env = jinja2.Environment(
+    return jinja2.Environment(
         loader=jinja2.FunctionLoader(_load_template),
         undefined=jinja2.StrictUndefined,
         autoescape=True,  # HTML: todo valor del sitio o de Prometheus sale escapado
@@ -492,23 +742,28 @@ def _env() -> jinja2.Environment:
         lstrip_blocks=True,
         keep_trailing_newline=True,
     )
-    env.filters["bytes"] = _bytes
-    return env
 
 
-def contexto(s: Site, m: Medidas, site_root: Path) -> dict[str, Any]:
-    tarjetas = [_tarjeta(s, m, h) for h in s.hosts]
-    vips = [_tarjeta_vip(s, m, v.id) for v in s.vips]
-    todas = tarjetas + vips
-    secciones = [(c, [t for t in todas if t.capa.id == c.id]) for c in CAPAS]
-    secciones = [(c, ts) for c, ts in secciones if ts]
-    sondas = [*m.servicios.values(), *m.webs.values()]
+def _secciones(s: Site, m: Medidas) -> list[tuple[Capa, list[Tarjeta]]]:
+    por_id = {c.id: c for c in capas(s)}
+    todas = [_tarjeta(s, m, h, por_id, i) for i, h in enumerate(s.hosts)]
+    todas += [_tarjeta_vip(s, m, v, por_id, len(s.hosts) + i) for i, v in enumerate(s.vips)]
+    out = []
+    for c in por_id.values():
+        ts = sorted((t for t in todas if t.capa.id == c.id), key=lambda t: t.orden)
+        if ts:
+            out.append((c, ts))
+    return out
+
+
+def _indicadores(s: Site, m: Medidas) -> list[tuple[str, str]]:
     hm = list(m.hosts.values())
     almacen_total = sum(h.almacen_total or 0 for h in hm)
     almacen_libre = sum(h.almacen_libre or 0 for h in hm if h.almacen_total)
     con_exporter = [h.display_name for h in s.hosts if h.node_exporter or h.windows_exporter]
     en_marcha = sum(1 for n in con_exporter if (m.hosts.get(n) or HostMedido()).up == 1)
-    indicadores = [
+    sondas = [*m.servicios.values(), *m.webs.values()]
+    out = [
         ("Servidores en marcha", f"{en_marcha} / {len(con_exporter)}"),
         (
             "Sondas que responden",
@@ -518,24 +773,81 @@ def contexto(s: Site, m: Medidas, site_root: Path) -> dict[str, Any]:
         ("RAM total", _bytes(sum(h.ram_total or 0 for h in hm)) or "—"),
         ("Almacenamiento", _almacen(almacen_total, almacen_libre) or "—"),
     ]
-    webs = [Chip(w.nombre, _estado(m.webs.get(w.url)), w.url, w.url) for w in s.web.objetivos]
-    return {
-        "s": s,
-        "titulo": s.sitio.nombre,
+    consumos = [i.consumo_w for i in s.infografia.hosts.values() if i.consumo_w is not None]
+    if consumos:
+        out.append(("Consumo declarado", f"≈ {sum(consumos):g} W"))
+    return out
+
+
+def contexto(s: Site, m: Medidas, site_root: Path, compartir: bool = False) -> dict[str, Any]:
+    secciones = _secciones(s, m)
+    webs = [
+        Chip(w.nombre, _estado(m.webs.get(w.url)), w.url, w.url, origen_url="web", clave=w.nombre)
+        for w in s.web.objetivos
+        if not ((i := s.infografia.servicios.get(w.nombre)) and i.ocultar)
+    ]
+    if compartir:
+        secciones = [(c, [_sin_enlaces(t) for t in ts]) for c, ts in secciones]
+        webs = [dataclasses.replace(c, url=None, detalle="") for c in webs]
+    ctx: dict[str, Any] = {
+        "titulo": s.infografia.titulo or s.sitio.nombre,
         "marca": s.branding.nombre,
+        "fecha": m.instante.strftime("%d-%m-%Y %H:%M"),
+        "indicadores": _indicadores(s, m),
+        "esquema": _esquema(s, secciones),
+        "secciones": secciones,
+        "webs": webs,
+        "notas": list(s.infografia.notas),
+        "fallos": len(m.fallos),
+    }
+    if compartir:
+        ctx = {k: _limpiar(v, _nombres_privados(s)) for k, v in ctx.items()}
+    return ctx | {
         "colores": s.branding.colores,
         "tema": s.branding.tema,
         "logo": _logo(site_root, s),
-        "fecha": m.instante.strftime("%d-%m-%Y %H:%M"),
-        "indicadores": indicadores,
-        "esquema": _esquema(s, tarjetas + vips),
-        "secciones": secciones,
-        "webs": webs,
-        "fallos": len(m.fallos),
+        "compartir": compartir,
         "version": __version__,
     }
 
 
-def generar(s: Site, m: Medidas, site_root: Path) -> str:
-    """HTML autocontenido de la infografía."""
-    return _env().get_template("infografia/infografia.html.j2").render(**contexto(s, m, site_root))
+def generar(s: Site, m: Medidas, site_root: Path, compartir: bool = False) -> str:
+    """HTML autocontenido de la infografía; con `compartir`, sin IPs, MAC, URLs ni nombres privados."""
+    return _env().get_template("infografia/infografia.html.j2").render(**contexto(s, m, site_root, compartir))
+
+
+# --- huecos -----------------------------------------------------------------------------------------
+
+
+def huecos(s: Site, m: Medidas) -> list[str]:
+    """Lo que falta y se puede declarar en `infografia:` (para la skill vigia-infografia)."""
+    out = []
+    if not s.infografia.capas:
+        out.append("capas: por defecto (declara `infografia.capas` para nombrarlas y ordenarlas)")
+    for h in s.hosts:
+        if not (h.node_exporter or h.windows_exporter):
+            continue
+        hm = m.hosts.get(h.display_name, HostMedido())
+        ih = s.infografia.hosts.get(h.id) or InfoHost()
+        if not (hm.equipo or ih.equipo):
+            out.append(f"host {h.id}: sin fabricante ni modelo (infografia.hosts.{h.id}.equipo)")
+        if not (hm.cpu or ih.cpu):
+            out.append(f"host {h.id}: sin CPU (infografia.hosts.{h.id}.cpu o --collector.cpu.info)")
+        if not ih.rol:
+            out.append(f"host {h.id}: sin rol (infografia.hosts.{h.id}.rol)")
+    servicios = {sv.nombre for sv in s.servicios}
+    for _, ts in _secciones(s, m):
+        for t in ts:
+            for _, chips in t.grupos:
+                for c in chips:
+                    if c.categoria == "monitorizacion" and _es_propio(s, c.clave):
+                        continue
+                    if c.origen_url == "ip":
+                        out.append(f"{t.id} · {c.clave}: enlace por IP; ¿tiene URL por nombre?")
+                    elif c.url is None and c.clave in servicios:
+                        out.append(f"{t.id} · {c.clave}: sin enlace")
+                    if c.categoria == "otros":
+                        out.append(
+                            f"{t.id} · {c.clave}: en «otros» (infografia.servicios.<nombre>.categoria)"
+                        )
+    return out

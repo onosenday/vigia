@@ -955,6 +955,78 @@ class Ciclos(Base):
     """Por producto: `todas` ofrece todas las ramas aunque el catálogo siga solo la LTS."""
 
 
+# --- infografía del sitio (docs/infografia.md) -------------------------------------------------------
+
+LongText = Annotated[str, StringConstraints(min_length=1, max_length=300, pattern=r"^[^\x00-\x1f`$\\{}<>]*$")]
+"""Como `Text`, pero para notas y roles de varias frases."""
+
+
+class InfoCapa(Base):
+    id: Id
+    nombre: Text
+    hosts: list[Id] = []
+    """Hosts y VIPs de la capa, en este orden."""
+    color: Color | None = None
+    """Por defecto, el fijo de su id (red, core, servicios, almacen, puntual) o uno de la paleta."""
+
+
+class InfoHost(Base):
+    rol: LongText | None = None
+    equipo: Text | None = None
+    """Fabricante y modelo, si DMI no lo da (lo medido gana)."""
+    cpu: Text | None = None
+    """Si node_cpu_info no lo da (lo medido gana)."""
+    discos: list[Text] = []
+    gpu: Text | None = None
+    consumo_w: float | None = Field(default=None, ge=0, le=100_000)
+    nota: LongText | None = None
+
+
+class InfoServicio(Base):
+    url: URL | None = None
+    """Enlace del chip: gana siempre a la URL de `web:` y a la de `servicios:`."""
+    categoria: Id | None = None
+    nombre: Text | None = None
+    """Nombre visible en el chip."""
+    ocultar: bool = False
+
+
+class InfoEnlace(Base):
+    de: Id
+    a: Id
+    texto: OptionalText = ""
+
+
+class InfoCompartir(Base):
+    ocultar: list[Annotated[str, StringConstraints(min_length=3, max_length=80)]] = []
+    """Literales que no deben salir en la versión para compartir (nombres de equipos, de personas)."""
+
+
+class Infografia(Base):
+    titulo: Text | None = None
+    """Por defecto, `sitio.nombre`."""
+    capas: list[InfoCapa] = []
+    """Por defecto: red, core (grupo de una VIP), servicios, almacén y puntual según el tipo."""
+    hosts: dict[Id, InfoHost] = {}
+    servicios: dict[Text, InfoServicio] = {}
+    """Por nombre de servicio (`servicios:`/`web:`) o de contenedor."""
+    enlaces: list[InfoEnlace] = []
+    """Flechas del esquema entre hosts o VIPs."""
+    notas: list[LongText] = []
+    compartir: InfoCompartir = InfoCompartir()
+
+    @model_validator(mode="after")
+    def _check_capas(self) -> Infografia:
+        ids = [c.id for c in self.capas]
+        if len(ids) != len(set(ids)):
+            raise ValueError("infografia.capas: ids repetidos")
+        en = [h for c in self.capas for h in c.hosts]
+        rep = sorted({h for h in en if en.count(h) > 1})
+        if rep:
+            raise ValueError(f"infografia.capas: hosts en más de una capa: {rep}")
+        return self
+
+
 class Site(Base):
     vigia: Annotated[str, StringConstraints(pattern=r"^[0-9<>=!~,. ]+$")]
     """Rango de versiones de vigia con el que se probó el sitio; con otra versión, el sitio no carga."""
@@ -979,6 +1051,8 @@ class Site(Base):
     """Tareas programadas (copias…) vigiladas por el textfile de node_exporter o windows_exporter
     (docs/tareas.md)."""
     ciclos: Ciclos = Ciclos()
+    infografia: Infografia = Infografia()
+    """Datos de la infografía del sitio que no se pueden medir (docs/infografia.md)."""
 
     @field_validator("vigia")
     @classmethod
@@ -1190,6 +1264,19 @@ class Site(Base):
         sin = sorted(p for p in self.ciclos.politica if p not in cat or cat[p].politica is None)
         if sin:
             errors.append(f"ciclos.politica: productos sin política de rama en el catálogo: {sin}")
+
+        inf = self.infografia
+        for c in inf.capas:
+            for x in c.hosts:
+                if x not in ids_set:
+                    errors.append(f"infografia.capas {c.id}: host desconocido {x!r}")
+        for x in inf.hosts:
+            if x not in hosts_by_id:
+                errors.append(f"infografia.hosts: host desconocido {x!r}")
+        for e in inf.enlaces:
+            for x in (e.de, e.a):
+                if x not in ids_set:
+                    errors.append(f"infografia.enlaces: host desconocido {x!r}")
 
         if errors:
             raise ValueError("; ".join(errors))

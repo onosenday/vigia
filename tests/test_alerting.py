@@ -67,6 +67,7 @@ def test_sin_web_ni_nodos_no_hay_reglas_de_certificado_ni_disco(example_data: di
     example_data["tareas"] = []
     example_data["web"] = {}
     example_data.pop("externos", None)
+    example_data.pop("infografia", None)  # nombra hosts que aquí se quitan
     for h in example_data["hosts"]:
         h.pop("node_exporter", None)
         h.pop("windows_exporter", None)

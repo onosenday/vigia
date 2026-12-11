@@ -22,6 +22,7 @@ GITIGNORE = """# vigia: generado, entorno y copias locales
 build/
 baseline/
 propuesta.yaml
+infografia*.html
 __pycache__/
 .env
 .env.*

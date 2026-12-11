@@ -40,6 +40,7 @@ def test_minimal_site_probes_only(example_data: dict[str, Any]) -> None:
     d["vips"], d["servicios"], d["dns"], d["bridges"] = [], [], None, []
     d["tareas"] = []
     d.pop("externos", None)
+    d.pop("infografia", None)  # nombra hosts que aquí se quitan
     d["ping"] = [{"host": "nodo1"}]
     d["modulos"] = {"blackbox": True}
     d["branding"]["portada"] = False

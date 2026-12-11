@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import pytest
 from typer.testing import CliRunner
 
 from vigia import infografia as inf
@@ -121,7 +122,8 @@ def test_sin_prometheus() -> None:
 
 
 def test_capas_por_defecto(example_data: dict[str, Any]) -> None:
-    s = _site()
+    del example_data["infografia"]
+    s = Site.model_validate(example_data)
     capas = {h.id: inf.capa_de(s, h) for h in s.hosts}
     assert capas == {
         "router": "red",
@@ -137,6 +139,123 @@ def test_capas_por_defecto(example_data: dict[str, Any]) -> None:
     assert inf.capa_de(s2, s2.get_host("nodo1")) == "core"
 
 
+def test_capas_declaradas_y_su_orden() -> None:
+    s = _site()
+    secciones = inf._secciones(s, inf.recoger(None, INSTANTE))
+    assert [(c.id, [t.id for t in ts]) for c, ts in secciones] == [
+        ("red", ["router"]),
+        ("core", ["vip", "nodo1"]),
+        ("servicios", ["nodo2", "dc1"]),
+        ("almacen", ["nas1"]),
+        ("puestos", ["puesto1", "impresora1"]),
+    ]
+    assert secciones[4][0].color == inf.PALETA[0]  # id sin color fijo
+
+
+def test_capas_mal_declaradas(example_data: dict[str, Any]) -> None:
+    from pydantic import ValidationError
+
+    capas = example_data["infografia"]["capas"]
+    capas[0]["hosts"].append("nodo1")  # también en core
+    with pytest.raises(ValidationError, match="más de una capa"):
+        Site.model_validate(example_data)
+    capas[0]["hosts"] = ["router", "nadie"]
+    with pytest.raises(ValidationError, match="host desconocido 'nadie'"):
+        Site.model_validate(example_data)
+
+
+def test_datos_declarados_en_la_tarjeta() -> None:
+    m = inf.recoger(_prom(), INSTANTE)
+    s = _site()
+    n2 = inf._tarjeta(s, m, s.get_host("nodo2"))
+    hw = dict(n2.hardware)
+    assert hw["Equipo"] == "Placas SA B-100"  # lo medido gana
+    assert hw["CPU"] == "CPU de 2 núcleos (declarada) · 2 núcleos"  # sin node_cpu_info: lo declarado
+    assert hw["Discos"] == "SSD 250 GB (sistema) · HDD 4 TB (datos)"
+    assert n2.rol == "Ficheros y paneles"
+    assert n2.pie == ["2 contenedores", "≈ 25 W", "se puede apagar sin perder la red"]
+    assert ("Consumo declarado", "≈ 37 W") in inf._indicadores(s, m)
+
+
+def test_clave_imagen() -> None:
+    assert inf.clave_imagen("lscr.io/linuxserver/jellyfin:10.9@sha256:abc") == "jellyfin"
+    assert inf.clave_imagen("pihole/pihole") == "pihole"
+
+
+def _chips(t: inf.Tarjeta) -> dict[str, list[inf.Chip]]:
+    return dict(t.grupos)
+
+
+def test_chips_por_categoria() -> None:
+    m = inf.recoger(_prom(), INSTANTE)
+    s = _site()
+    n1 = _chips(inf._tarjeta(s, m, s.get_host("nodo1")))
+    assert [c.nombre for c in n1["Red core"]] == ["Pi-hole"]
+    assert [c.nombre for c in n1["Monitorización"]] == ["ejm-grafana", "ejm-prometheus"]
+    assert list(n1) == ["Red core", "Monitorización"]  # en el orden del catálogo
+
+
+def test_url_declarada_gana_y_ocultar(example_data: dict[str, Any]) -> None:
+    example_data["web"]["objetivos"].append({"url": "https://ficheros.ejemplo.lan/", "nombre": "Ficheros"})
+    example_data["infografia"]["servicios"]["panel"] = {"ocultar": True}
+    s = Site.model_validate(example_data)
+    m = inf.recoger(_prom(), INSTANTE)
+    chips = {c.clave: c for _, cs in inf._tarjeta(s, m, s.get_host("nodo2")).grupos for c in cs}
+    assert (chips["Panel nodo2"].url, chips["Panel nodo2"].origen_url) == (
+        "https://panel.ejemplo.lan/",
+        "declarada",
+    )
+    assert (chips["Ficheros"].url, chips["Ficheros"].origen_url) == ("https://ficheros.ejemplo.lan/", "web")
+    assert "panel" not in chips  # oculto
+
+
+def test_contenedor_del_mismo_producto_que_un_servicio(example_data: dict[str, Any]) -> None:
+    example_data["servicios"].append({"url": "http://10.99.0.10:8081", "nombre": "Pi-hole", "host": "nodo1"})
+    s = Site.model_validate(example_data)
+    m = inf.recoger(_prom(), INSTANTE)
+    red = _chips(inf._tarjeta(s, m, s.get_host("nodo1")))["Red core"]
+    assert len(red) == 1 and red[0].detalle == "http://10.99.0.10:8081 · pihole/pihole:latest"
+
+
+def test_enlaces_del_esquema() -> None:
+    s = _site()
+    e = inf._esquema(s, inf._secciones(s, inf.recoger(None, INSTANTE)))
+    assert len(e.enlaces) == 1 and e.enlaces[0].texto == "NFS · copias"
+    assert " Q" in e.enlaces[0].d  # servicios y almacén comparten fila: arco
+
+
+def test_compartir_sin_datos_privados() -> None:
+    s = _site()
+    html = inf.generar(s, inf.recoger(_prom(), INSTANTE), EXAMPLE, compartir=True)
+    sin_logo = re.sub(r"data:image/[a-z+]+;base64,[A-Za-z0-9+/=]+", "", html)
+    assert not re.search(r"\d+\.\d+\.\d+\.\d+", sin_logo)
+    assert (
+        "ejemplo.lan" not in html
+        and "puesto1" not in html
+        and "href=" not in sin_logo.replace('href="#i-', "")
+    )
+    assert inf.fugas(html, s, {}, set()) == []
+    assert 'id="b-compartir"' not in html
+
+
+def test_fugas_detecta() -> None:
+    s = _site()
+    html = "<p>10.99.0.10 aa:bb:cc:dd:ee:ff intranet.ejemplo.lan puesto1 s3cr3t0-largo</p>"
+    f = inf.fugas(html, s, {"BOT_GRAFANA_TOKEN": "s3cr3t0-largo"}, {"BOT_GRAFANA_TOKEN"})
+    assert "IP 10.99.0.10" in f and "MAC aa:bb:cc:dd:ee:ff" in f
+    assert "«intranet.ejemplo.lan»" in f and "«puesto1»" in f
+    assert "el valor de un secreto del fichero de entorno" in f and not any("s3cr3t0" in x for x in f)
+
+
+def test_huecos() -> None:
+    h = inf.huecos(_site(), inf.recoger(_prom(), INSTANTE))
+    assert "host nodo1: sin rol (infografia.hosts.nodo1.rol)" not in h
+    assert "host dc1: sin rol (infografia.hosts.dc1.rol)" in h
+    assert "vip · Juego: sin enlace" in h
+    assert "nas1 · DSM: enlace por IP; ¿tiene URL por nombre?" in h
+    assert not any("Panel nodo2" in x for x in h)
+
+
 def test_html_escapa_lo_de_prometheus() -> None:
     html = _html()
     assert "<panel>" not in html and "ejemplo/&lt;panel&gt;:1" in html
@@ -144,7 +263,8 @@ def test_html_escapa_lo_de_prometheus() -> None:
 
 def test_url_de_los_chips() -> None:
     html = _html()
-    assert 'href="http://10.99.0.11:8000"' in html  # servicio con URL
+    assert 'href="https://panel.ejemplo.lan/"' in html  # URL declarada
+    assert 'href="https://10.99.0.20:5001"' in html  # la del servicio, por IP
     assert 'href="10.99.0.2:25565"' not in html  # TCP: sin enlace
     assert 'href="https://intranet.ejemplo.lan/"' in html  # web por nombre
 
@@ -155,14 +275,6 @@ def test_medidores_y_avisos() -> None:
     assert 'class="medidor aviso"' in html  # nodo2: RAM al 94 % y 81 °C
 
 
-def test_contenedores_de_vigia_aparte() -> None:
-    m = inf.recoger(_prom(), INSTANTE)
-    t = inf._tarjeta(_site(), m, _site().get_host("nodo1"))
-    grupos = {g: [c.nombre for c in chips] for g, chips in t.grupos}
-    assert grupos["Contenedores"] == ["pihole"]
-    assert grupos["Monitorización"] == ["ejm-grafana", "ejm-prometheus"]
-
-
 def test_autocontenido() -> None:
     html = _html()
     # sin recursos externos: ni src ni href a otros sitios salvo los enlaces de los chips
@@ -170,12 +282,14 @@ def test_autocontenido() -> None:
     assert 'src="data:image/svg+xml;base64,' in html
 
 
-def test_golden() -> None:
-    html = _html()
+@pytest.mark.parametrize("compartir", [False, True])
+def test_golden(compartir: bool) -> None:
+    html = inf.generar(_site(), inf.recoger(_prom(), INSTANTE), EXAMPLE, compartir=compartir)
+    golden = GOLDEN.with_name("sitio-ejemplo-compartir.html") if compartir else GOLDEN
     if os.environ.get("VIGIA_UPDATE_GOLDEN") == "1":
-        GOLDEN.parent.mkdir(parents=True, exist_ok=True)
-        GOLDEN.write_text(html, encoding="utf-8")
-    assert html == GOLDEN.read_text(encoding="utf-8")
+        golden.parent.mkdir(parents=True, exist_ok=True)
+        golden.write_text(html, encoding="utf-8")
+    assert html == golden.read_text(encoding="utf-8")
 
 
 def test_cli_sin_prometheus(tmp_path: Path) -> None:
@@ -185,3 +299,14 @@ def test_cli_sin_prometheus(tmp_path: Path) -> None:
     )
     assert res.exit_code == 0, res.output
     assert out.read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
+
+
+def test_cli_compartir_aborta_si_hay_fugas(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = tmp_path / "c.html"
+    monkeypatch.setattr(inf, "fugas", lambda *a: ["IP 10.99.0.10"])
+    res = CliRunner().invoke(
+        app,
+        ["infografia", "-s", str(EXAMPLE / "site.yaml"), "--sin-prometheus", "--compartir", "-o", str(out)],
+    )
+    assert res.exit_code == 2 and "IP 10.99.0.10" in res.output
+    assert not out.exists()

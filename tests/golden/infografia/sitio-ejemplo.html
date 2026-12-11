@@ -31,6 +31,11 @@ main { padding: 12px 16px; }
 .esquema .fila { font-weight: 600; font-size: 11px; }
 .esquema rect.caja { fill: var(--tarjeta); stroke-width: 1.5; }
 .esquema line { stroke: var(--suave); stroke-width: 1.2; }
+.esquema path.enlace { fill: none; stroke: var(--acento); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.esquema text.enlace { fill: var(--acento); font-size: 9.5px; }
+.rol { font-size: 11px; color: var(--suave); font-style: italic; }
+.notas { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 5px; padding: 6px 12px; margin-top: 12px; }
+.notas ul { margin: 4px 0; padding-left: 18px; }
 h2 { font-size: 13px; margin: 14px 0 6px; padding-left: 8px; border-left: 4px solid var(--capa); }
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-top: 3px solid var(--capa); border-radius: 5px; padding: 8px 10px; break-inside: avoid; display: flex; flex-direction: column; gap: 5px; }
@@ -99,6 +104,7 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
   <div class="indicador"><b>5</b><span>Contenedores</span></div>
   <div class="indicador"><b>24.0 GB</b><span>RAM total</span></div>
   <div class="indicador"><b>4.7 TB · 71 % usado</b><span>Almacenamiento</span></div>
+  <div class="indicador"><b>≈ 37 W</b><span>Consumo declarado</span></div>
 </section>
 
 <section class="esquema">
@@ -106,65 +112,67 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
   <defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
   <text class="fila" x="8" y="31.0" style="fill: #495057">Internet</text>
   <text class="fila" x="8" y="91.0" style="fill: #7048e8">Red</text>
-  <text class="fila" x="8" y="151.0" style="fill: #d6336c">Core</text>
+  <text class="fila" x="8" y="151.0" style="fill: #d6336c">Core · siempre encendida</text>
   <text class="fila" x="8" y="211.0" style="fill: #1c7ed6">Servicios · Almacén</text>
-  <text class="fila" x="8" y="271.0" style="fill: #868e96">Puntual</text>
-  <line x1="560.0" y1="46.0" x2="560.0" y2="68.0" marker-end="url(#flecha)"/>
-  <line x1="560.0" y1="106.0" x2="560.0" y2="128.0" marker-end="url(#flecha)"/>
-  <line x1="560.0" y1="166.0" x2="560.0" y2="188.0" marker-end="url(#flecha)"/>
-  <line x1="560.0" y1="226.0" x2="560.0" y2="248.0" marker-end="url(#flecha)"/>
+  <text class="fila" x="8" y="271.0" style="fill: #e8590c">Puestos y periféricos</text>
+  <line x1="570.0" y1="46.0" x2="570.0" y2="68.0" marker-end="url(#flecha)"/>
+  <line x1="570.0" y1="106.0" x2="570.0" y2="128.0" marker-end="url(#flecha)"/>
+  <line x1="570.0" y1="166.0" x2="570.0" y2="188.0" marker-end="url(#flecha)"/>
+  <line x1="570.0" y1="226.0" x2="570.0" y2="248.0" marker-end="url(#flecha)"/>
+  <path class="enlace" d="M412.0 224.0 Q570.0 248.0 728.0 224.0"/>
+  <text class="enlace" x="468.9" y="237.0">NFS · copias</text>
   <g>
-    <rect class="caja" x="485.0" y="10.0" width="150.0" height="34" rx="5" style="stroke: #495057"/>
-    <circle class="sin" cx="494.0" cy="21.0" r="3.5" style="fill: #adb5bd"/>
-    <text x="502.0" y="24.0">Internet</text>
+    <rect class="caja" x="495.0" y="10.0" width="150.0" height="34" rx="5" style="stroke: #495057"/>
+    <circle class="sin" cx="504.0" cy="21.0" r="3.5" style="fill: #adb5bd"/>
+    <text x="512.0" y="24.0">Internet</text>
   </g>
   <g>
-    <rect class="caja" x="485.0" y="70.0" width="150.0" height="34" rx="5" style="stroke: #7048e8"/>
-    <circle class="ok" cx="494.0" cy="81.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="502.0" y="84.0">router</text>
-    <text class="ip priv" x="502.0" y="97.0">10.99.0.1</text>
+    <rect class="caja" x="495.0" y="70.0" width="150.0" height="34" rx="5" style="stroke: #7048e8"/>
+    <circle class="ok" cx="504.0" cy="81.0" r="3.5" style="fill: #2f9e44"/>
+    <text x="512.0" y="84.0">router</text>
+    <text class="ip priv" x="512.0" y="97.0">10.99.0.1</text>
   </g>
   <g>
-    <rect class="caja" x="485.0" y="130.0" width="150.0" height="34" rx="5" style="stroke: #d6336c"/>
-    <circle class="ok" cx="494.0" cy="141.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="502.0" y="144.0">VIP DNS</text>
-    <text class="ip priv" x="502.0" y="157.0">10.99.0.2</text>
+    <rect class="caja" x="416.0" y="130.0" width="150.0" height="34" rx="5" style="stroke: #d6336c"/>
+    <circle class="ok" cx="425.0" cy="141.0" r="3.5" style="fill: #2f9e44"/>
+    <text x="433.0" y="144.0">VIP DNS</text>
+    <text class="ip priv" x="433.0" y="157.0">10.99.0.2</text>
   </g>
   <g>
-    <rect class="caja" x="169.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #1c7ed6"/>
-    <circle class="ok" cx="178.0" cy="201.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="186.0" y="204.0">Nodo 1</text>
-    <text class="ip priv" x="186.0" y="217.0">10.99.0.10</text>
+    <rect class="caja" x="574.0" y="130.0" width="150.0" height="34" rx="5" style="stroke: #d6336c"/>
+    <circle class="ok" cx="583.0" cy="141.0" r="3.5" style="fill: #2f9e44"/>
+    <text x="591.0" y="144.0">Nodo 1</text>
+    <text class="ip priv" x="591.0" y="157.0">10.99.0.10</text>
   </g>
   <g>
-    <rect class="caja" x="327.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #1c7ed6"/>
-    <circle class="ok" cx="336.0" cy="201.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="344.0" y="204.0">nodo2</text>
-    <text class="ip priv" x="344.0" y="217.0">10.99.0.11</text>
+    <rect class="caja" x="337.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #1c7ed6"/>
+    <circle class="ok" cx="346.0" cy="201.0" r="3.5" style="fill: #2f9e44"/>
+    <text x="354.0" y="204.0">nodo2</text>
+    <text class="ip priv" x="354.0" y="217.0">10.99.0.11</text>
   </g>
   <g>
-    <rect class="caja" x="485.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #1c7ed6"/>
-    <circle class="caido" cx="494.0" cy="201.0" r="3.5" style="fill: #e03131"/>
-    <text x="502.0" y="204.0">puesto1</text>
-    <text class="ip priv" x="502.0" y="217.0">10.99.0.30</text>
+    <rect class="caja" x="495.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #1c7ed6"/>
+    <circle class="sin" cx="504.0" cy="201.0" r="3.5" style="fill: #adb5bd"/>
+    <text x="512.0" y="204.0">dc1</text>
+    <text class="ip priv" x="512.0" y="217.0">10.99.0.31</text>
   </g>
   <g>
-    <rect class="caja" x="643.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #1c7ed6"/>
-    <circle class="sin" cx="652.0" cy="201.0" r="3.5" style="fill: #adb5bd"/>
-    <text x="660.0" y="204.0">dc1</text>
-    <text class="ip priv" x="660.0" y="217.0">10.99.0.31</text>
+    <rect class="caja" x="653.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #2b8a3e"/>
+    <circle class="ok" cx="662.0" cy="201.0" r="3.5" style="fill: #2f9e44"/>
+    <text x="670.0" y="204.0">NAS</text>
+    <text class="ip priv" x="670.0" y="217.0">10.99.0.20</text>
   </g>
   <g>
-    <rect class="caja" x="801.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #2b8a3e"/>
-    <circle class="ok" cx="810.0" cy="201.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="818.0" y="204.0">NAS</text>
-    <text class="ip priv" x="818.0" y="217.0">10.99.0.20</text>
+    <rect class="caja" x="416.0" y="250.0" width="150.0" height="34" rx="5" style="stroke: #e8590c"/>
+    <circle class="caido" cx="425.0" cy="261.0" r="3.5" style="fill: #e03131"/>
+    <text x="433.0" y="264.0">puesto1</text>
+    <text class="ip priv" x="433.0" y="277.0">10.99.0.30</text>
   </g>
   <g>
-    <rect class="caja" x="485.0" y="250.0" width="150.0" height="34" rx="5" style="stroke: #868e96"/>
-    <circle class="caido" cx="494.0" cy="261.0" r="3.5" style="fill: #e03131"/>
-    <text x="502.0" y="264.0">Impresora planta 1</text>
-    <text class="ip priv" x="502.0" y="277.0">10.99.0.40</text>
+    <rect class="caja" x="574.0" y="250.0" width="150.0" height="34" rx="5" style="stroke: #e8590c"/>
+    <circle class="caido" cx="583.0" cy="261.0" r="3.5" style="fill: #e03131"/>
+    <text x="591.0" y="264.0">Impresora planta 1</text>
+    <text class="ip priv" x="591.0" y="277.0">10.99.0.40</text>
   </g>
 </svg>
 </section>
@@ -184,7 +192,7 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
 </div>
 </section>
 <section style="--capa: #d6336c">
-<h2>Core</h2>
+<h2>Core · siempre encendida</h2>
 <div class="tarjetas">
   <article class="tarjeta" id="h-vip">
     <div class="cab">
@@ -194,17 +202,12 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
       <span class="tipo">vip</span>
     </div>
     <div class="ips priv">10.99.0.2</div>
-    <div class="grupo">Servicios</div>
+    <div class="grupo">Ocio</div>
     <div class="chips">
       <span class="chip" title="10.99.0.2:25565"><span class="punto ok"></span>Juego</span>
     </div>
     <div class="pie-tarjeta">IP virtual</div>
   </article>
-</div>
-</section>
-<section style="--capa: #1c7ed6">
-<h2>Servicios</h2>
-<div class="tarjetas">
   <article class="tarjeta" id="h-nodo1">
     <div class="cab">
       <svg><use href="#i-servidor"/></svg>
@@ -212,6 +215,7 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
       <span class="nombre">Nodo 1</span>
       <span class="tipo">linux</span>
     </div>
+    <div class="rol">DNS, proxy y monitorización</div>
     <div class="ips priv">10.99.0.10</div>
     <dl>
       <dt>Equipo</dt><dd>Fabricante Mini-PC 1</dd>
@@ -225,17 +229,22 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
       <div class="medidor"><div class="etq"><span>Temp.</span><span>52 °C</span></div><div class="barra"><i style="width: 52%"></i></div></div>
       <div class="medidor"><div class="etq"><span>Carga</span><span>0.80 / 4</span></div><div class="barra"><i style="width: 20%"></i></div></div>
     </div>
-    <div class="grupo">Contenedores</div>
+    <div class="grupo">Red core</div>
     <div class="chips">
-      <span class="chip" title="pihole/pihole:latest"><span class="punto sin"></span>pihole</span>
+      <span class="chip" title="pihole/pihole:latest"><span class="punto sin"></span>Pi-hole</span>
     </div>
     <div class="grupo">Monitorización</div>
     <div class="chips">
       <span class="chip" title="grafana/grafana-oss:13"><span class="punto sin"></span>ejm-grafana</span>
       <span class="chip" title="prom/prometheus:v3"><span class="punto sin"></span>ejm-prometheus</span>
     </div>
-    <div class="pie-tarjeta">3 contenedores</div>
+    <div class="pie-tarjeta">3 contenedores · ≈ 12 W</div>
   </article>
+</div>
+</section>
+<section style="--capa: #1c7ed6">
+<h2>Servicios</h2>
+<div class="tarjetas">
   <article class="tarjeta" id="h-nodo2">
     <div class="cab">
       <svg><use href="#i-servidor"/></svg>
@@ -243,9 +252,12 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
       <span class="nombre">nodo2</span>
       <span class="tipo">omv</span>
     </div>
+    <div class="rol">Ficheros y paneles</div>
     <div class="ips priv">10.99.0.11</div>
     <dl>
       <dt>Equipo</dt><dd>Placas SA B-100</dd>
+      <dt>CPU</dt><dd>CPU de 2 núcleos (declarada) · 2 núcleos</dd>
+      <dt>Discos</dt><dd>SSD 250 GB (sistema) · HDD 4 TB (datos)</dd>
       <dt>Almacén</dt><dd>4.0 TB · 75 % usado</dd>
     </dl>
     <div class="medidores">
@@ -253,32 +265,23 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
       <div class="medidor aviso"><div class="etq"><span>Temp.</span><span>81 °C</span></div><div class="barra"><i style="width: 81%"></i></div></div>
       <div class="medidor aviso"><div class="etq"><span>Carga</span><span>1.90 / 2</span></div><div class="barra"><i style="width: 95%"></i></div></div>
     </div>
-    <div class="grupo">Servicios</div>
+    <div class="grupo">Panel y gestión</div>
     <div class="chips">
-      <a class="chip" href="http://10.99.0.11:8000" target="_blank" rel="noopener" title="http://10.99.0.11:8000"><span class="punto ok"></span>Panel nodo2</a>
-      <span class="chip" title="10.99.0.11:445"><span class="punto sin"></span>Ficheros</span>
-    </div>
-    <div class="grupo">Contenedores</div>
-    <div class="chips">
-      <span class="chip" title="ejemplo/&lt;panel&gt;:1"><span class="punto sin"></span>panel</span>
+      <a class="chip" href="https://panel.ejemplo.lan/" target="_blank" rel="noopener" title="http://10.99.0.11:8000"><span class="punto ok"></span>Panel nodo2</a>
     </div>
     <div class="grupo">Monitorización</div>
     <div class="chips">
       <span class="chip" title="prom/node-exporter"><span class="punto sin"></span>node-exporter</span>
     </div>
-    <div class="pie-tarjeta">2 contenedores</div>
-  </article>
-  <article class="tarjeta" id="h-puesto1">
-    <div class="cab">
-      <svg><use href="#i-windows"/></svg>
-      <span class="punto caido" title="no responde"></span>
-      <span class="nombre">puesto1</span>
-      <span class="tipo">windows</span>
+    <div class="grupo">Almacén</div>
+    <div class="chips">
+      <span class="chip" title="10.99.0.11:445"><span class="punto sin"></span>Ficheros</span>
     </div>
-    <div class="ips priv">10.99.0.30</div>
-    <dl>
-      <dt>Sistema</dt><dd>Windows 11 Pro</dd>
-    </dl>
+    <div class="grupo">Otros</div>
+    <div class="chips">
+      <span class="chip" title="ejemplo/&lt;panel&gt;:1"><span class="punto sin"></span>panel</span>
+    </div>
+    <div class="pie-tarjeta">2 contenedores · ≈ 25 W · se puede apagar sin perder la red</div>
   </article>
   <article class="tarjeta" id="h-dc1">
     <div class="cab">
@@ -302,16 +305,32 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
       <span class="tipo">synology</span>
     </div>
     <div class="ips priv">10.99.0.20</div>
-    <div class="grupo">Servicios</div>
+    <dl>
+      <dt>Equipo</dt><dd>NAS de 4 bahías</dd>
+      <dt>Discos</dt><dd>4 × HDD 4 TB (RAID 5)</dd>
+    </dl>
+    <div class="grupo">Panel y gestión</div>
     <div class="chips">
       <a class="chip" href="https://10.99.0.20:5001" target="_blank" rel="noopener" title="https://10.99.0.20:5001"><span class="punto caido"></span>DSM</a>
     </div>
   </article>
 </div>
 </section>
-<section style="--capa: #868e96">
-<h2>Puntual y periféricos</h2>
+<section style="--capa: #e8590c">
+<h2>Puestos y periféricos</h2>
 <div class="tarjetas">
+  <article class="tarjeta" id="h-puesto1">
+    <div class="cab">
+      <svg><use href="#i-windows"/></svg>
+      <span class="punto caido" title="no responde"></span>
+      <span class="nombre">puesto1</span>
+      <span class="tipo">windows</span>
+    </div>
+    <div class="ips priv">10.99.0.30</div>
+    <dl>
+      <dt>Sistema</dt><dd>Windows 11 Pro</dd>
+    </dl>
+  </article>
   <article class="tarjeta" id="h-impresora1">
     <div class="cab">
       <svg><use href="#i-impresora"/></svg>
@@ -329,9 +348,16 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
   <a class="chip" href="https://intranet.ejemplo.lan/" target="_blank" rel="noopener" title="https://intranet.ejemplo.lan/"><span class="punto ok"></span>Intranet</a>
 </div>
 </section>
+<section class="notas">
+<h2 style="--capa: #0b7285">Cómo encaja</h2>
+<ul>
+  <li>Todo se abre por nombre: el DNS resuelve a la VIP y el proxy reparte.</li>
+</ul>
+</section>
 </main>
 <footer>
-Generado por vigia 0.5.8 el 11-12-2026 09:30. Equipos, IPs, servicios y webs: site.yaml del sitio.
+Generado por vigia 0.5.8 el 11-12-2026 09:30.
+Equipos, servicios y webs: site.yaml del sitio (y su bloque infografia).
 Estado: Prometheus del sitio (up de node_exporter y windows_exporter, ping y sondas de blackbox).
 Hardware y sistema: node_exporter (DMI, cpu.info, os y uname) y windows_exporter. Medidores: RAM, disco raíz,
 temperatura máxima y carga de 5 min por núcleo. Contenedores: cAdvisor. Gris: sin sonda o sin dato.
@@ -342,7 +368,8 @@ temperatura máxima y carga de 5 min por núcleo. Contenedores: cAdvisor. Gris: 
   document.getElementById("b-tema").onclick = function () {
     html.dataset.tema = html.dataset.tema === "dark" ? "light" : "dark";
   };
-  document.getElementById("b-compartir").onclick = function () {
+  var bc = document.getElementById("b-compartir");
+  if (bc) bc.onclick = function () {
     document.body.classList.toggle("compartir");
     document.querySelectorAll("a.chip").forEach(function (a) {
       if (document.body.classList.contains("compartir")) { a.dataset.href = a.getAttribute("href"); a.removeAttribute("href"); }

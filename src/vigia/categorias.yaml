@@ -1,0 +1,126 @@
+# Categorías de servicios de la infografía (docs/infografia.md). Clave de `servicios`: nombre de la imagen sin
+# registro, ruta ni etiqueta (`lscr.io/linuxserver/jellyfin:latest` → jellyfin), nombre del contenedor o una
+# palabra del nombre del servicio de site.yaml. Cada sitio lo amplía o corrige en `infografia.servicios`.
+categorias:
+  red: Red core
+  panel: Panel y gestión
+  media: Vídeo, música y lectura
+  fotos: Fotos y documentos
+  ia: IA
+  casa: Casa y automatización
+  ocio: Ocio
+  monitorizacion: Monitorización
+  bd: Bases de datos
+  almacen: Almacén
+  otros: Otros
+
+servicios:
+  # red core: proxy, DNS, DHCP, VPN, alta disponibilidad
+  traefik: {categoria: red, nombre: Traefik}
+  nginx: {categoria: red, nombre: nginx}
+  nginx-proxy-manager: {categoria: red, nombre: Nginx Proxy Manager}
+  caddy: {categoria: red, nombre: Caddy}
+  haproxy: {categoria: red, nombre: HAProxy}
+  pihole: {categoria: red, nombre: Pi-hole}
+  adguardhome: {categoria: red, nombre: AdGuard Home}
+  unbound: {categoria: red, nombre: Unbound}
+  bind9: {categoria: red, nombre: BIND}
+  dnsmasq: {categoria: red, nombre: dnsmasq}
+  kea: {categoria: red, nombre: Kea DHCP}
+  wireguard: {categoria: red, nombre: WireGuard}
+  wg-easy: {categoria: red, nombre: WireGuard}
+  tailscale: {categoria: red, nombre: Tailscale}
+  openvpn: {categoria: red, nombre: OpenVPN}
+  keepalived: {categoria: red, nombre: keepalived}
+  cloudflared: {categoria: red, nombre: Cloudflare Tunnel}
+  # panel y gestión
+  portainer: {categoria: panel, nombre: Portainer}
+  portainer-ce: {categoria: panel, nombre: Portainer}
+  dockge: {categoria: panel, nombre: Dockge}
+  homepage: {categoria: panel, nombre: Homepage}
+  homarr: {categoria: panel, nombre: Homarr}
+  heimdall: {categoria: panel, nombre: Heimdall}
+  dsm: {categoria: panel, nombre: DSM}
+  openmediavault: {categoria: panel, nombre: OMV}
+  omv: {categoria: panel, nombre: OMV}
+  cockpit: {categoria: panel, nombre: Cockpit}
+  webmin: {categoria: panel, nombre: Webmin}
+  proxmox: {categoria: panel, nombre: Proxmox}
+  vaultwarden: {categoria: panel, nombre: Vaultwarden}
+  watchtower: {categoria: panel, nombre: Watchtower}
+  n8n: {categoria: panel, nombre: n8n}
+  # vídeo, música y lectura
+  jellyfin: {categoria: media, nombre: Jellyfin}
+  plex: {categoria: media, nombre: Plex}
+  pms-docker: {categoria: media, nombre: Plex}
+  emby: {categoria: media, nombre: Emby}
+  navidrome: {categoria: media, nombre: Navidrome}
+  audiobookshelf: {categoria: media, nombre: Audiobookshelf}
+  calibre-web: {categoria: media, nombre: Calibre-Web}
+  calibre: {categoria: media, nombre: Calibre}
+  kavita: {categoria: media, nombre: Kavita}
+  komga: {categoria: media, nombre: Komga}
+  sonarr: {categoria: media, nombre: Sonarr}
+  radarr: {categoria: media, nombre: Radarr}
+  lidarr: {categoria: media, nombre: Lidarr}
+  readarr: {categoria: media, nombre: Readarr}
+  bazarr: {categoria: media, nombre: Bazarr}
+  prowlarr: {categoria: media, nombre: Prowlarr}
+  jackett: {categoria: media, nombre: Jackett}
+  jellyseerr: {categoria: media, nombre: Jellyseerr}
+  overseerr: {categoria: media, nombre: Overseerr}
+  qbittorrent: {categoria: media, nombre: qBittorrent}
+  transmission: {categoria: media, nombre: Transmission}
+  tdarr: {categoria: media, nombre: Tdarr}
+  # fotos y documentos
+  immich-server: {categoria: fotos, nombre: Immich}
+  immich: {categoria: fotos, nombre: Immich}
+  photoprism: {categoria: fotos, nombre: PhotoPrism}
+  paperless-ngx: {categoria: fotos, nombre: Paperless-ngx}
+  nextcloud: {categoria: fotos, nombre: Nextcloud}
+  syncthing: {categoria: fotos, nombre: Syncthing}
+  seafile: {categoria: fotos, nombre: Seafile}
+  stirling-pdf: {categoria: fotos, nombre: Stirling-PDF}
+  # IA
+  ollama: {categoria: ia, nombre: Ollama}
+  open-webui: {categoria: ia, nombre: Open WebUI}
+  comfyui: {categoria: ia, nombre: ComfyUI}
+  localai: {categoria: ia, nombre: LocalAI}
+  whisper: {categoria: ia, nombre: Whisper}
+  qdrant: {categoria: ia, nombre: Qdrant}
+  # casa y automatización
+  home-assistant: {categoria: casa, nombre: Home Assistant}
+  homeassistant: {categoria: casa, nombre: Home Assistant}
+  zigbee2mqtt: {categoria: casa, nombre: Zigbee2MQTT}
+  eclipse-mosquitto: {categoria: casa, nombre: Mosquitto}
+  mosquitto: {categoria: casa, nombre: Mosquitto}
+  node-red: {categoria: casa, nombre: Node-RED}
+  esphome: {categoria: casa, nombre: ESPHome}
+  frigate: {categoria: casa, nombre: Frigate}
+  # ocio
+  minecraft-server: {categoria: ocio, nombre: Minecraft}
+  minecraft: {categoria: ocio, nombre: Minecraft}
+  juego: {categoria: ocio}
+  # monitorización (la de vigia se agrupa sola)
+  uptime-kuma: {categoria: monitorizacion, nombre: Uptime Kuma}
+  netdata: {categoria: monitorizacion, nombre: Netdata}
+  dozzle: {categoria: monitorizacion, nombre: Dozzle}
+  # bases de datos
+  postgres: {categoria: bd, nombre: PostgreSQL}
+  postgresql: {categoria: bd, nombre: PostgreSQL}
+  mariadb: {categoria: bd, nombre: MariaDB}
+  mysql: {categoria: bd, nombre: MySQL}
+  redis: {categoria: bd, nombre: Redis}
+  valkey: {categoria: bd, nombre: Valkey}
+  mongo: {categoria: bd, nombre: MongoDB}
+  influxdb: {categoria: bd, nombre: InfluxDB}
+  # almacén y copias
+  minio: {categoria: almacen, nombre: MinIO}
+  samba: {categoria: almacen, nombre: Samba}
+  ficheros: {categoria: almacen}
+  duplicati: {categoria: almacen, nombre: Duplicati}
+  restic: {categoria: almacen, nombre: restic}
+  borgmatic: {categoria: almacen, nombre: borgmatic}
+  kopia: {categoria: almacen, nombre: Kopia}
+  # web
+  intranet: {categoria: panel}

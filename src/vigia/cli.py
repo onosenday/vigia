@@ -382,32 +382,60 @@ def decidir(
 def infografia(
     site: SiteOpt = Path("site.yaml"),
     output: Annotated[
-        Path, typer.Option("--output", "-o", help="HTML de salida (relativo a site.yaml)")
-    ] = Path("infografia.html"),
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            help="HTML de salida, relativo a site.yaml (infografia.html o, con --compartir, "
+            "infografia-compartir.html)",
+        ),
+    ] = None,
+    compartir: Annotated[
+        bool, typer.Option("--compartir", help="sin IPs, MAC, URLs ni nombres internos, para enviar")
+    ] = False,
+    huecos: Annotated[
+        bool, typer.Option("--huecos", help="lista lo que falta y se puede declarar en `infografia:`")
+    ] = False,
     prometheus: Annotated[
         str | None, typer.Option("--prometheus", help="URL de Prometheus (por defecto, la del monitor)")
     ] = None,
     sin_prometheus: Annotated[
         bool, typer.Option("--sin-prometheus", help="solo con site.yaml: sin estado ni medidas")
     ] = False,
+    env_file: EnvOpt = None,
 ) -> None:
     """Genera una infografía HTML autocontenida del sitio (equipos, estado, hardware y servicios)."""
-    from vigia.infografia import generar, recoger  # noqa: PLC0415
+    from vigia import infografia as inf  # noqa: PLC0415
+    from vigia.deploy import read_env_file, secret_names  # noqa: PLC0415
 
     s = _load(site)
     url = prometheus or f"http://{s.monitor_host.ip}:{s.monitor.puertos.prometheus}"
     prom = None if sin_prometheus else Prometheus(url, http_json)
-    m = recoger(prom, dt.datetime.now().astimezone())
+    m = inf.recoger(prom, dt.datetime.now().astimezone())
     if m.fallos and not m.hosts:
         typer.echo(f"aviso: Prometheus ({url}) no responde; sale sin estado ni medidas", err=True)
     elif m.fallos:
         typer.echo(f"aviso: {len(m.fallos)} consultas sin respuesta; faltan esos datos", err=True)
-    dest = output if output.is_absolute() else site.parent / output
-    html = generar(s, m, site.parent)
+    nombre = "infografia-compartir.html" if compartir else "infografia.html"
+    out = output or Path(nombre)
+    dest = out if out.is_absolute() else site.parent / out
+    html = inf.generar(s, m, site.parent, compartir=compartir)
+    if compartir:
+        secretos = read_env_file(env_file or _find_env_file(site))
+        fugas = inf.fugas(html, s, secretos, secret_names(s))
+        if fugas:
+            typer.echo("ABORTADO: la versión para compartir aún contiene: " + ", ".join(fugas), err=True)
+            raise typer.Exit(2)
     tmp = dest.with_name(dest.name + ".tmp")
     tmp.write_text(html, encoding="utf-8")
     os.replace(tmp, dest)
-    typer.echo(f"«{s.sitio.nombre}»: infografía en {dest} (contiene IPs: no la compartas tal cual)")
+    aviso = "sin datos privados" if compartir else "contiene IPs: no la compartas tal cual"
+    typer.echo(f"«{s.sitio.nombre}»: infografía en {dest} ({aviso})")
+    if huecos:
+        lista = inf.huecos(s, m)
+        typer.echo(f"{len(lista)} huecos:" if lista else "sin huecos")
+        for h in lista:
+            typer.echo(f"  - {h}")
 
 
 @app.command()

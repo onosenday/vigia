@@ -31,6 +31,11 @@ main { padding: 12px 16px; }
 .esquema .fila { font-weight: 600; font-size: 11px; }
 .esquema rect.caja { fill: var(--tarjeta); stroke-width: 1.5; }
 .esquema line { stroke: var(--suave); stroke-width: 1.2; }
+.esquema path.enlace { fill: none; stroke: var(--acento); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.esquema text.enlace { fill: var(--acento); font-size: 9.5px; }
+.rol { font-size: 11px; color: var(--suave); font-style: italic; }
+.notas { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 5px; padding: 6px 12px; margin-top: 12px; }
+.notas ul { margin: 4px 0; padding-left: 18px; }
 h2 { font-size: 13px; margin: 14px 0 6px; padding-left: 8px; border-left: 4px solid var(--capa); }
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-top: 3px solid var(--capa); border-radius: 5px; padding: 8px 10px; break-inside: avoid; display: flex; flex-direction: column; gap: 5px; }
@@ -89,7 +94,9 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
   </div>
   <div class="botones">
     <button type="button" id="b-tema">Tema</button>
+{% if not compartir %}
     <button type="button" id="b-compartir" title="Oculta IPs y enlaces en pantalla; para enviar, genera la versión para compartir">Modo compartir</button>
+{% endif %}
     <button type="button" id="b-imprimir">Imprimir A3</button>
   </div>
 </header>
@@ -108,6 +115,12 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
 {% endfor %}
 {% for x1, y1, x2, y2 in esquema.flechas %}
   <line x1="{{ '%.1f' % x1 }}" y1="{{ '%.1f' % y1 }}" x2="{{ '%.1f' % x2 }}" y2="{{ '%.1f' % y2 }}" marker-end="url(#flecha)"/>
+{% endfor %}
+{% for e in esquema.enlaces %}
+  <path class="enlace" d="{{ e.d }}"/>
+{% if e.texto %}
+  <text class="enlace" x="{{ '%.1f' % e.tx }}" y="{{ '%.1f' % e.ty }}">{{ e.texto }}</text>
+{% endif %}
 {% endfor %}
 {% for c in esquema.cajas %}
   <g>
@@ -134,7 +147,12 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
       <span class="nombre">{{ t.nombre }}</span>
       <span class="tipo">{{ t.tipo }}</span>
     </div>
+{% if t.rol %}
+    <div class="rol">{{ t.rol }}</div>
+{% endif %}
+{% if t.ips %}
     <div class="ips priv">{{ t.ips | join(' · ') }}</div>
+{% endif %}
 {% if t.hardware %}
     <dl>
 {% for k, v in t.hardware %}
@@ -174,14 +192,29 @@ footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
 <h2>Webs por nombre</h2>
 <div class="chips">
 {% for c in webs %}
+{% if c.url %}
   <a class="chip" href="{{ c.url }}" target="_blank" rel="noopener" title="{{ c.detalle }}"><span class="punto {{ c.estado }}"></span>{{ c.nombre }}</a>
+{% else %}
+  <span class="chip"><span class="punto {{ c.estado }}"></span>{{ c.nombre }}</span>
+{% endif %}
 {% endfor %}
 </div>
 </section>
 {% endif %}
+{% if notas %}
+<section class="notas">
+<h2 style="--capa: {{ colores.primario }}">Cómo encaja</h2>
+<ul>
+{% for n in notas %}
+  <li>{{ n }}</li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}
 </main>
 <footer>
-Generado por vigia {{ version }} el {{ fecha }}. Equipos, IPs, servicios y webs: site.yaml del sitio.
+Generado por vigia {{ version }} el {{ fecha }}{% if compartir %}, versión para compartir: sin IPs, enlaces ni nombres internos{% endif %}.
+Equipos, servicios y webs: site.yaml del sitio (y su bloque infografia).
 Estado: Prometheus del sitio (up de node_exporter y windows_exporter, ping y sondas de blackbox).
 Hardware y sistema: node_exporter (DMI, cpu.info, os y uname) y windows_exporter. Medidores: RAM, disco raíz,
 temperatura máxima y carga de 5 min por núcleo. Contenedores: cAdvisor. Gris: sin sonda o sin dato.
@@ -192,7 +225,8 @@ temperatura máxima y carga de 5 min por núcleo. Contenedores: cAdvisor. Gris: 
   document.getElementById("b-tema").onclick = function () {
     html.dataset.tema = html.dataset.tema === "dark" ? "light" : "dark";
   };
-  document.getElementById("b-compartir").onclick = function () {
+  var bc = document.getElementById("b-compartir");
+  if (bc) bc.onclick = function () {
     document.body.classList.toggle("compartir");
     document.querySelectorAll("a.chip").forEach(function (a) {
       if (document.body.classList.contains("compartir")) { a.dataset.href = a.getAttribute("href"); a.removeAttribute("href"); }

@@ -154,3 +154,30 @@ alertas:
 
 bridges:
   - {host: nodo1, id: 0123456789ab, nombre: ejemplo_default}
+
+# Infografía (`vigia infografia`, docs/infografia.md): solo lo que no se puede medir; todo es opcional.
+infografia:
+  capas:
+    - {id: red, nombre: Red, hosts: [router]}
+    - {id: core, nombre: "Core · siempre encendida", hosts: [vip, nodo1]}
+    - {id: servicios, nombre: Servicios, hosts: [nodo2, dc1]}
+    - {id: almacen, nombre: Almacén, hosts: [nas1]}
+    - {id: puestos, nombre: Puestos y periféricos, hosts: [puesto1, impresora1]}
+  hosts:
+    nodo1: {rol: "DNS, proxy y monitorización", consumo_w: 12}
+    nodo2:
+      rol: Ficheros y paneles
+      cpu: CPU de 2 núcleos (declarada)
+      discos: ["SSD 250 GB (sistema)", "HDD 4 TB (datos)"]
+      consumo_w: 25
+      nota: se puede apagar sin perder la red
+    nas1: {equipo: NAS de 4 bahías, discos: ["4 × HDD 4 TB (RAID 5)"]}
+  servicios:
+    Panel nodo2: {url: "https://panel.ejemplo.lan/", categoria: panel}
+    watchtower: {ocultar: true}
+  enlaces:
+    - {de: nodo2, a: nas1, texto: NFS · copias}
+  notas:
+    - "Todo se abre por nombre: el DNS resuelve a la VIP y el proxy reparte."
+  compartir:
+    ocultar: [puesto1]   # nombres que no deben salir en la versión para compartir
