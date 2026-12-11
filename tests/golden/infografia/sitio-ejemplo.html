@@ -63,10 +63,11 @@
           background: var(--card); border: 1px solid var(--line); border-radius: 8px; border-top: 4px solid var(--c);
           display: flex; flex-direction: column; break-inside: avoid; width: 100%; }
   .head { padding: 9px 12px 7px; border-bottom: 1px solid var(--line); }
-  .head .nombre { display: flex; align-items: center; gap: 7px; }
+  /* Con un nombre largo, la IP y la etiqueta bajan a la línea siguiente en vez de salirse de la tarjeta */
+  .head .nombre { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 7px; }
   .head .nombre .ico { color: var(--c); width: 20px; height: 20px; }
-  .head h2 { font-size: 16px; margin: 0; white-space: nowrap; }
-  .head .ip { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+  .head h2 { font-size: 16px; margin: 0; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .head .ip { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; white-space: nowrap; }
   .head .rol { margin-top: 2px; color: var(--c); font-weight: 600; font-size: 12px; }
   .tag { background: var(--cbg); color: var(--c); border-radius: 4px; padding: 0 6px; font-size: 11px; font-weight: 600; margin-left: auto; white-space: nowrap; text-transform: uppercase;
          max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
