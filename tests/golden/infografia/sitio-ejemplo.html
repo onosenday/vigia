@@ -56,19 +56,20 @@
 
   /* Tarjetas */
   .seccion { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  @media (max-width: 1200px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 700px)  { .grid { grid-template-columns: 1fr; } }
+  /* Muro: las tarjetas se empaquetan por columnas, sin huecos ni estirarse a la más alta */
+  .muro { columns: 4 320px; column-gap: 12px; }
+  .muro .card { margin: 0 0 12px; }
   .card { --cbg: color-mix(in srgb, var(--c) 13%, var(--card));
           background: var(--card); border: 1px solid var(--line); border-radius: 8px; border-top: 4px solid var(--c);
-          display: flex; flex-direction: column; break-inside: avoid; }
+          display: flex; flex-direction: column; break-inside: avoid; width: 100%; }
   .head { padding: 9px 12px 7px; border-bottom: 1px solid var(--line); }
   .head .nombre { display: flex; align-items: center; gap: 7px; }
   .head .nombre .ico { color: var(--c); width: 20px; height: 20px; }
   .head h2 { font-size: 16px; margin: 0; white-space: nowrap; }
   .head .ip { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
   .head .rol { margin-top: 2px; color: var(--c); font-weight: 600; font-size: 12px; }
-  .tag { background: var(--cbg); color: var(--c); border-radius: 4px; padding: 0 6px; font-size: 11px; font-weight: 600; margin-left: auto; white-space: nowrap; text-transform: uppercase; }
+  .tag { background: var(--cbg); color: var(--c); border-radius: 4px; padding: 0 6px; font-size: 11px; font-weight: 600; margin-left: auto; white-space: nowrap; text-transform: uppercase;
+         max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
   .pt { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; background: var(--sin); }
   .pt.ok { background: var(--ok); } .pt.caido { background: var(--mal); }
 
@@ -113,7 +114,7 @@
     body, body.oscuro { --bg: #fff; --card: #fff; --ink: #1d2330; --muted: #6b7280; --line: #d9dde3; --bar: #e3e6eb; --neutra: #eef0f3; }
     .acciones { display: none; }
     .wrap { max-width: none; padding: 0; zoom: .74; }
-    .grid { grid-template-columns: repeat(4, 1fr) !important; }
+    .muro { columns: 4 !important; }
     .extras { grid-template-columns: 2fr 1fr !important; }
     .card, .nota, .esquema { break-inside: avoid; }
     .esquema svg.mapa { max-height: 62mm; }
@@ -185,7 +186,7 @@
   <text x="208.0" y="174.0" class="t-ip priv">10.99.0.1</text>
   <rect x="464.0" y="98.0" width="190.0" height="40" rx="20.0" style="fill: #0e7c86"/>
   <text x="559.0" y="115.0" text-anchor="middle" class="t-b" style="fill: #fff">VIP DNS <tspan class="priv">10.99.0.2</tspan></text>
-  <text x="559.0" y="130.0" text-anchor="middle" style="fill: #fff; opacity: .85; font-size: 11px">Juego</text>
+  <text x="559.0" y="130.0" text-anchor="middle" style="fill: #fff; opacity: .85; font-size: 11px">Pi-hole · Juego</text>
   <rect class="caja" x="464.0" y="148.0" width="190.0" height="58" rx="8" style="stroke: #0e7c86"/>
   <circle cx="476.0" cy="163.0" r="4" style="fill: #16a34a"/>
   <text x="486.0" y="167.0" class="t-b">Nodo 1</text>
@@ -229,28 +230,26 @@
 </div>
 </section>
 
-<h2 class="seccion">Red</h2>
-<section class="grid">
+<h2 class="seccion">Equipos</h2>
+<section class="muro">
   <article class="card" id="h-router" style="--c: #4b5563">
     <div class="head">
       <div class="nombre"><svg class="ico"><use href="#i-router"/></svg><h2>router</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.1</span><span class="tag">Red</span></div>
     </div>
-    <div class="svc">
-    </div>
   </article>
-</section>
-<h2 class="seccion">Core · siempre encendida</h2>
-<section class="grid">
   <article class="card" id="h-vip" style="--c: #0e7c86">
     <div class="head">
       <div class="nombre"><svg class="ico"><use href="#i-vip"/></svg><h2>VIP DNS</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.2</span><span class="tag">Core</span></div>
     </div>
     <div class="svc">
+      <div class="grupo"><h3>Red core</h3><div class="chips">
+        <span class="chip" title="Nodo 1">Pi-hole</span>
+      </div></div>
       <div class="grupo"><h3>Ocio</h3><div class="chips">
         <span class="chip" title="10.99.0.2:25565"><span class="pt ok"></span>Juego</span>
       </div></div>
     </div>
-    <div class="pie"><span>IP virtual</span><span></span></div>
+    <div class="pie"><span>IP virtual de Nodo 1</span><span></span></div>
   </article>
   <article class="card" id="h-nodo1" style="--c: #0e7c86">
     <div class="head">
@@ -282,9 +281,6 @@
     </div>
     <div class="pie"><span>3 contenedores · ≈ 12 W</span><span></span></div>
   </article>
-</section>
-<h2 class="seccion">Servicios</h2>
-<section class="grid">
   <article class="card" id="h-nodo2" style="--c: #c2551a">
     <div class="head">
       <div class="nombre"><svg class="ico"><use href="#i-minipc"/></svg><h2>nodo2</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.11</span><span class="tag">Servicios</span></div>
@@ -323,12 +319,7 @@
     <div class="head">
       <div class="nombre"><svg class="ico"><use href="#i-pc"/></svg><h2>dc1</h2><span class="pt sin" title="sin sonda"></span><span class="ip priv">10.99.0.31</span><span class="tag">Servicios</span></div>
     </div>
-    <div class="svc">
-    </div>
   </article>
-</section>
-<h2 class="seccion">Almacén</h2>
-<section class="grid">
   <article class="card" id="h-nas1" style="--c: #7a4fc9">
     <div class="head">
       <div class="nombre"><svg class="ico"><use href="#i-nas"/></svg><h2>NAS</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.20</span><span class="tag">Almacén</span></div>
@@ -345,9 +336,6 @@
       </div></div>
     </div>
   </article>
-</section>
-<h2 class="seccion">Puestos y periféricos</h2>
-<section class="grid">
   <article class="card" id="h-puesto1" style="--c: #b7791f">
     <div class="head">
       <div class="nombre"><svg class="ico"><use href="#i-pc"/></svg><h2>puesto1</h2><span class="pt caido" title="no responde"></span><span class="ip priv">10.99.0.30</span><span class="tag">Puestos y periféricos</span></div>
@@ -357,14 +345,10 @@
         <dt>Sistema</dt><dd>Windows 11 Pro</dd>
       </dl>
     </div>
-    <div class="svc">
-    </div>
   </article>
   <article class="card" id="h-impresora1" style="--c: #b7791f">
     <div class="head">
       <div class="nombre"><svg class="ico"><use href="#i-impresora"/></svg><h2>Impresora planta 1</h2><span class="pt caido" title="no responde"></span><span class="ip priv">10.99.0.40</span><span class="tag">Puestos y periféricos</span></div>
-    </div>
-    <div class="svc">
     </div>
   </article>
 </section>

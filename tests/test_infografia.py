@@ -321,3 +321,12 @@ def test_misma_clave_sin_guiones_ni_espacios_y_chips_fusionados() -> None:
     grupos = dict(inf._grupos(_site(), inf.recoger(None, INSTANTE), "nodo1", hm))
     assert [c.nombre for c in grupos["Fotos y documentos"]] == ["Immich"]
     assert grupos["Fotos y documentos"][0].detalle == "ghcr.io/immich-app/immich-server:v2 · immich:1"
+
+
+def test_vip_muestra_los_servicios_de_red_de_su_capa() -> None:
+    secciones = dict((c.id, ts) for c, ts in inf._secciones(_site(), inf.recoger(_prom(), INSTANTE)))
+    vip = next(t for t in secciones["core"] if t.id == "vip")
+    grupos = dict(vip.grupos)
+    assert [(c.nombre, c.detalle) for c in grupos["Red core"]] == [("Pi-hole", "Nodo 1")]
+    assert [c.nombre for c in grupos["Ocio"]] == ["Juego"]
+    assert vip.pie == ["IP virtual de Nodo 1"]

@@ -750,7 +750,7 @@ def _esquema(s: Site, secciones: list[tuple[Capa, list[Tarjeta]]]) -> Esquema:
                         pw,
                         PASTILLA_H,
                         v.nombre,
-                        _corta(servicios, 40),
+                        _corta(servicios, int(pw / 6.4)),
                         ip,
                         v.estado,
                         capa.color,
@@ -898,10 +898,40 @@ def _env() -> jinja2.Environment:
     )
 
 
+def _vip_con_su_capa(vip: Tarjeta, miembros: list[Tarjeta]) -> Tarjeta:
+    """La VIP muestra los servicios de red (proxy, DNS, DHCP, VPN) de los equipos de su capa, que son los que
+    se alcanzan por ella, uno por producto, y en qué equipos está."""
+    red: dict[str, Chip] = {}
+    for m in miembros:
+        for c in (c for _, cs in m.grupos for c in cs if c.categoria == "red"):
+            en_cat = _en_catalogo(c.clave or c.nombre, c.detalle)
+            clave = en_cat[0] if en_cat else _norm(c.nombre)
+            nombre = (en_cat[1][1] if en_cat else None) or c.nombre
+            previo = red.get(clave)
+            if previo is None:
+                red[clave] = Chip(nombre, c.estado, None, m.nombre, "red", None, c.clave)
+            else:
+                estado = "ok" if "ok" in (previo.estado, c.estado) else previo.estado
+                red[clave] = dataclasses.replace(
+                    previo, estado=estado, detalle=f"{previo.detalle} · {m.nombre}"
+                )
+    grupos = list(vip.grupos)
+    if red:
+        propios = dict(grupos).get(catalogo().categorias["red"], [])
+        grupos = [(catalogo().categorias["red"], [*red.values(), *propios])] + [
+            g for g in grupos if g[0] != catalogo().categorias["red"]
+        ]
+    pie = ["IP virtual" + (" de " + ", ".join(m.nombre for m in miembros) if miembros else "")]
+    return dataclasses.replace(vip, grupos=grupos, pie=pie)
+
+
 def _secciones(s: Site, m: Medidas) -> list[tuple[Capa, list[Tarjeta]]]:
     por_id = {c.id: c for c in capas(s)}
     todas = [_tarjeta(s, m, h, por_id, i) for i, h in enumerate(s.hosts)]
     todas += [_tarjeta_vip(s, m, v, por_id, len(s.hosts) + i) for i, v in enumerate(s.vips)]
+    for i, t in enumerate(todas):
+        if t.tipo == "vip":
+            todas[i] = _vip_con_su_capa(t, [x for x in todas if x.capa.id == t.capa.id and x.tipo != "vip"])
     out = []
     for c in por_id.values():
         ts = sorted((t for t in todas if t.capa.id == c.id), key=lambda t: t.orden)
