@@ -12,6 +12,8 @@
     restart: unless-stopped
     command:
       - '--path.rootfs=/host'
+      # modelo de CPU (node_cpu_info{model_name}) para la infografía del sitio
+      - '--collector.cpu.info'
 {% if h.node_exporter.puerto != 9100 %}
       - {{ "--web.listen-address=:" ~ h.node_exporter.puerto }}
 {% endif %}

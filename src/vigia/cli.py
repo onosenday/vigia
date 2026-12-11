@@ -379,6 +379,38 @@ def decidir(
 
 
 @app.command()
+def infografia(
+    site: SiteOpt = Path("site.yaml"),
+    output: Annotated[
+        Path, typer.Option("--output", "-o", help="HTML de salida (relativo a site.yaml)")
+    ] = Path("infografia.html"),
+    prometheus: Annotated[
+        str | None, typer.Option("--prometheus", help="URL de Prometheus (por defecto, la del monitor)")
+    ] = None,
+    sin_prometheus: Annotated[
+        bool, typer.Option("--sin-prometheus", help="solo con site.yaml: sin estado ni medidas")
+    ] = False,
+) -> None:
+    """Genera una infografía HTML autocontenida del sitio (equipos, estado, hardware y servicios)."""
+    from vigia.infografia import generar, recoger  # noqa: PLC0415
+
+    s = _load(site)
+    url = prometheus or f"http://{s.monitor_host.ip}:{s.monitor.puertos.prometheus}"
+    prom = None if sin_prometheus else Prometheus(url, http_json)
+    m = recoger(prom, dt.datetime.now().astimezone())
+    if m.fallos and not m.hosts:
+        typer.echo(f"aviso: Prometheus ({url}) no responde; sale sin estado ni medidas", err=True)
+    elif m.fallos:
+        typer.echo(f"aviso: {len(m.fallos)} consultas sin respuesta; faltan esos datos", err=True)
+    dest = output if output.is_absolute() else site.parent / output
+    html = generar(s, m, site.parent)
+    tmp = dest.with_name(dest.name + ".tmp")
+    tmp.write_text(html, encoding="utf-8")
+    os.replace(tmp, dest)
+    typer.echo(f"«{s.sitio.nombre}»: infografía en {dest} (contiene IPs: no la compartas tal cual)")
+
+
+@app.command()
 def rollback(
     unit: UnitArg,
     site: SiteOpt = Path("site.yaml"),

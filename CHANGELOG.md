@@ -1,5 +1,13 @@
 # Cambios
 
+## Sin publicar
+
+- **Nuevo**: `vigia infografia`: un HTML autocontenido con indicadores, esquema de capas y una tarjeta por equipo
+  (estado, hardware, medidores, servicios y contenedores), sacado de `site.yaml` y del Prometheus del sitio
+  ([docs/infografia.md](docs/infografia.md)). Fase 1: solo lo automático (vigia-cmj.17).
+- **Cambio**: el node_exporter que despliega vigia activa `--collector.cpu.info` (modelo de CPU). Con
+  `gestion: externo`, añadirlo a mano si se quiere el modelo en la infografía.
+
 ## 0.5.8 (2026-12-10)
 
 Al actualizar un sitio: nada cambia en `site.yaml` si no se quiere lo nuevo. Tras `vigia deploy`, el bot se recompila
