@@ -1,237 +1,313 @@
 <!DOCTYPE html>
-<html lang="es" data-tema="{{ tema }}">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="vigia {{ version }}">
-<title>{{ titulo }} · infografía</title>
+<title>{{ titulo }} · Infografía</title>
 <style>
-:root { --primario: {{ colores.primario }}; --acento: {{ colores.acento }}; }
-[data-tema="light"] { --fondo: #f4f5f7; --tarjeta: #fff; --texto: #1f2328; --suave: #57606a; --borde: #d0d7de; --barra: #e9ecef; }
-[data-tema="dark"] { --fondo: #111418; --tarjeta: #1b1f24; --texto: #e6edf3; --suave: #9aa4ae; --borde: #30363d; --barra: #2d333b; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-a { color: inherit; }
-header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 3px solid var(--primario); background: var(--tarjeta); }
-header img { height: 34px; }
-header h1 { font-size: 17px; margin: 0; }
-header .fecha { color: var(--suave); font-size: 11px; }
-header .botones { margin-left: auto; display: flex; gap: 6px; }
-button { font: inherit; padding: 3px 9px; border: 1px solid var(--borde); border-radius: 4px; background: var(--fondo); color: var(--texto); cursor: pointer; }
-button:hover { border-color: var(--acento); }
-main { padding: 12px 16px; }
-.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.indicador { background: var(--tarjeta); border: 1px solid var(--borde); border-left: 3px solid var(--acento); border-radius: 5px; padding: 6px 10px; }
-.indicador b { display: block; font-size: 15px; }
-.indicador span { color: var(--suave); font-size: 11px; }
-.esquema { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 5px; padding: 6px; margin-bottom: 12px; }
-.esquema svg { width: 100%; height: auto; display: block; }
-.esquema text { fill: var(--texto); font-size: 11px; }
-.esquema .ip { fill: var(--suave); font-size: 9px; }
-.esquema .fila { font-weight: 600; font-size: 11px; }
-.esquema rect.caja { fill: var(--tarjeta); stroke-width: 1.5; }
-.esquema line { stroke: var(--suave); stroke-width: 1.2; }
-.esquema path.enlace { fill: none; stroke: var(--acento); stroke-width: 1.4; stroke-dasharray: 4 3; }
-.esquema text.enlace { fill: var(--acento); font-size: 9.5px; }
-.rol { font-size: 11px; color: var(--suave); font-style: italic; }
-.notas { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 5px; padding: 6px 12px; margin-top: 12px; }
-.notas ul { margin: 4px 0; padding-left: 18px; }
-h2 { font-size: 13px; margin: 14px 0 6px; padding-left: 8px; border-left: 4px solid var(--capa); }
-.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-top: 3px solid var(--capa); border-radius: 5px; padding: 8px 10px; break-inside: avoid; display: flex; flex-direction: column; gap: 5px; }
-.cab { display: flex; align-items: center; gap: 7px; }
-.cab svg { width: 22px; height: 22px; color: var(--capa); flex: none; }
-.cab .nombre { font-weight: 600; font-size: 13px; }
-.cab .tipo { margin-left: auto; font-size: 10px; color: var(--suave); border: 1px solid var(--borde); border-radius: 8px; padding: 0 6px; }
-.ips { color: var(--suave); font-size: 11px; font-family: ui-monospace, monospace; }
-.punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.ok { background: #2f9e44; } .caido { background: #e03131; } .sin { background: #adb5bd; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 1px 8px; margin: 0; font-size: 11px; }
-dt { color: var(--suave); } dd { margin: 0; }
-.medidores { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
-.medidor { font-size: 10px; }
-.medidor .barra { height: 5px; background: var(--barra); border-radius: 3px; overflow: hidden; margin-top: 1px; }
-.medidor .barra i { display: block; height: 100%; background: var(--primario); }
-.medidor.aviso .barra i { background: var(--acento); }
-.medidor .etq { display: flex; justify-content: space-between; color: var(--suave); }
-.grupo { font-size: 10px; color: var(--suave); margin-top: 2px; }
-.chips { display: flex; flex-wrap: wrap; gap: 3px; }
-.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; padding: 1px 7px; border: 1px solid var(--borde); border-radius: 10px; text-decoration: none; }
-a.chip:hover { border-color: var(--acento); }
-.pie-tarjeta { margin-top: auto; font-size: 10px; color: var(--suave); border-top: 1px dashed var(--borde); padding-top: 3px; }
-footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
-.compartir .priv { visibility: hidden; }
-@media print {
-  @page { size: A3 landscape; margin: 8mm; }
-  html { --fondo: #fff; --tarjeta: #fff; --texto: #1f2328; --suave: #57606a; --borde: #d0d7de; --barra: #e9ecef; }
-  body { zoom: .74; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .botones { display: none !important; }
-  .esquema svg { max-height: 62mm; }
-  .tarjeta, .indicador, .esquema { break-inside: avoid; }
-}
+  :root {
+    --primario: {{ colores.primario }}; --acento: {{ colores.acento }};
+    --bg: #f4f5f7; --card: #fff; --ink: #1d2330; --muted: #6b7280; --line: #e3e6eb; --bar: #d9dde3;
+    --neutra: #eef0f3; --neutra-borde: #9aa1ad;
+    --ok: #16a34a; --mal: #dc2626; --sin: #9ca3af; --aviso: #d97706;
+  }
+  body.oscuro {
+    --bg: #0f141b; --card: #171d26; --ink: #e5e9f0; --muted: #94a0b2; --line: #2a3340; --bar: #2a3340;
+    --neutra: #232a34;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 14px 20px 24px; }
+  svg.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6;
+            stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Cabecera */
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  header .logo { height: 30px; }
+  h1 { font-size: 18px; margin: 0; }
+  header .fecha { color: var(--muted); font-size: 12px; }
+  .acciones { margin-left: auto; display: flex; gap: 6px; }
+  .acciones button { font: inherit; font-size: 12px; background: var(--card); color: var(--ink);
+                     border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  .acciones button[aria-pressed="true"] { background: var(--primario); border-color: var(--primario); color: #fff; }
+  .kpis { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; }
+  .kpi b { font-size: 14px; }
+  .kpi span { color: var(--muted); }
+  .kpi.ok b { color: var(--ok); } .kpi.mal b { color: var(--aviso); }
+
+  /* Esquema */
+  .esquema { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .esquema svg.mapa { width: 100%; height: auto; display: block; }
+  .mapa text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  .mapa .t-m { fill: var(--muted); font-size: 11px; }
+  .mapa .t-b { font-weight: 600; }
+  .mapa .t-g { font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+  .mapa .t-ip { fill: var(--muted); font: 10.5px ui-monospace, monospace; }
+  .mapa .caja { fill: var(--card); }
+  .mapa .neutra { fill: var(--neutra); stroke: var(--neutra-borde); }
+  .mapa .flecha { fill: none; stroke: var(--neutra-borde); stroke-width: 2; }
+  .mapa .enlace { fill: none; stroke-width: 2; stroke-dasharray: 4 3; }
+  .leyenda { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+  /* Tarjetas */
+  .seccion { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1200px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px)  { .grid { grid-template-columns: 1fr; } }
+  .card { --cbg: color-mix(in srgb, var(--c) 13%, var(--card));
+          background: var(--card); border: 1px solid var(--line); border-radius: 8px; border-top: 4px solid var(--c);
+          display: flex; flex-direction: column; break-inside: avoid; }
+  .head { padding: 9px 12px 7px; border-bottom: 1px solid var(--line); }
+  .head .nombre { display: flex; align-items: center; gap: 7px; }
+  .head .nombre .ico { color: var(--c); width: 20px; height: 20px; }
+  .head h2 { font-size: 16px; margin: 0; white-space: nowrap; }
+  .head .ip { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+  .head .rol { margin-top: 2px; color: var(--c); font-weight: 600; font-size: 12px; }
+  .tag { background: var(--cbg); color: var(--c); border-radius: 4px; padding: 0 6px; font-size: 11px; font-weight: 600; margin-left: auto; white-space: nowrap; text-transform: uppercase; }
+  .pt { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; background: var(--sin); }
+  .pt.ok { background: var(--ok); } .pt.caido { background: var(--mal); }
+
+  .hw { padding: 7px 12px; border-bottom: 1px solid var(--line); }
+  .hw dl { display: grid; grid-template-columns: 56px 1fr; gap: 1px 8px; margin: 0; }
+  .hw dt { color: var(--muted); }
+  .hw dd { margin: 0; }
+  .medidores { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; margin-top: 5px; }
+  .medidor { display: grid; grid-template-columns: 46px 1fr auto; gap: 6px; align-items: center; }
+  .medidor .lab { color: var(--muted); font-size: 12px; }
+  .medidor .val { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .barra { height: 6px; background: var(--bar); border-radius: 3px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--c); border-radius: 3px; }
+  .barra i.alto { background: var(--aviso); }
+
+  .svc { padding: 7px 12px 9px; flex: 1; }
+  .grupo { margin-bottom: 5px; }
+  .grupo h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 3px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--cbg, var(--neutra)); border-radius: 4px;
+          padding: 1px 6px; font-size: 12px; white-space: nowrap; text-decoration: none; }
+  a.chip:hover { outline: 1px solid var(--c, var(--primario)); }
+  .chip .pt { width: 6px; height: 6px; }
+  .pie { padding: 5px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px;
+         display: flex; justify-content: space-between; gap: 8px; }
+
+  .extras { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 900px) { .extras { grid-template-columns: 1fr; } }
+  .nota { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+  .nota h3 { font-size: 13px; margin: 0 0 5px; }
+  .nota ul { margin: 0; padding-left: 18px; }
+  .nota li { margin: 2px 0; }
+  footer { margin-top: 10px; color: var(--muted); font-size: 11px; }
+
+  /* Vista rápida: oculta IPs y enlaces en pantalla (para enviar, la versión generada con --compartir) */
+  body.compartir .priv { display: none !important; }
+  body.compartir a.chip { pointer-events: none; }
+
+  /* Impresión: una hoja A3 apaisada, siempre en claro */
+  @page { size: A3 landscape; margin: 7mm; }
+  @media print {
+    body, body.oscuro { --bg: #fff; --card: #fff; --ink: #1d2330; --muted: #6b7280; --line: #d9dde3; --bar: #e3e6eb; --neutra: #eef0f3; }
+    .acciones { display: none; }
+    .wrap { max-width: none; padding: 0; zoom: .74; }
+    .grid { grid-template-columns: repeat(4, 1fr) !important; }
+    .extras { grid-template-columns: 2fr 1fr !important; }
+    .card, .nota, .esquema { break-inside: avoid; }
+    .esquema svg.mapa { max-height: 62mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
-<body>
+<body{% if tema == "dark" %} class="oscuro"{% endif %}>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="i-servidor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><circle cx="7" cy="6.5" r=".8" fill="currentColor"/><circle cx="7" cy="17.5" r=".8" fill="currentColor"/></symbol>
-    <symbol id="i-router" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="13" width="20" height="7" rx="1.5"/><path d="M7 13 5 6M17 13l2-7"/><circle cx="6.5" cy="16.5" r=".8" fill="currentColor"/><circle cx="10" cy="16.5" r=".8" fill="currentColor"/></symbol>
-    <symbol id="i-ap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9a11 11 0 0 1 16 0M7 12.5a6.5 6.5 0 0 1 10 0M10 16a2.5 2.5 0 0 1 4 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></symbol>
-    <symbol id="i-nas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 7h8M8 11h8M8 15h8"/></symbol>
-    <symbol id="i-placa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="8" y="9" width="6" height="6"/><path d="M17 8v2M17 14v2"/></symbol>
-    <symbol id="i-windows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="13" rx="1.5"/><path d="M8 21h8M12 16v5"/></symbol>
-    <symbol id="i-impresora" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><rect x="7" y="14" width="10" height="7"/></symbol>
-    <symbol id="i-sai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="m13 7-3 5h4l-3 5"/></symbol>
-    <symbol id="i-vip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
-  </defs>
+  <symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M8 13l-2-7M16 13l2-7"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-ap" viewBox="0 0 24 24"><path d="M5 9a10 10 0 0 1 14 0M8 12a6 6 0 0 1 8 0M11 15a2 2 0 0 1 2 0"/><rect x="9" y="17" width="6" height="4" rx="1"/></symbol>
+  <symbol id="i-impresora" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-nas" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 9.5h8M8 13h8M8 16.5h8"/></symbol>
+  <symbol id="i-pi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="8" y="9" width="5" height="5"/><path d="M16 9h2M16 12h2M5 3v2M8 3v2M11 3v2"/></symbol>
+  <symbol id="i-minipc" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h4M16 12h.01M7 20h10"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/><path d="M4 17v3"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-sai" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="m13 7-3 5h4l-3 5"/></symbol>
+  <symbol id="i-vip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-otro" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6"/></symbol>
 </svg>
+
+<div class="wrap">
+
 <header>
-{% if logo %}  <img src="{{ logo }}" alt="{{ marca }}">
+{% if logo %}
+  <img class="logo" src="{{ logo }}" alt="{{ marca }}">
 {% endif %}
-  <div>
-    <h1>{{ titulo }}</h1>
-    <div class="fecha">Datos del {{ fecha }}{% if fallos %} · {{ fallos }} consultas sin respuesta{% endif %}</div>
-  </div>
-  <div class="botones">
-    <button type="button" id="b-tema">Tema</button>
+  <h1>{{ titulo }}</h1>
+  <span class="fecha">servidores, equipos de red y servicios · datos del {{ fecha }}{% if fallos %} · {{ fallos }} consultas sin respuesta{% endif %}</span>
+  <div class="acciones">
+    <button type="button" id="b-tema" aria-pressed="{{ 'true' if tema == 'dark' else 'false' }}" title="Tema claro u oscuro">Oscuro</button>
 {% if not compartir %}
-    <button type="button" id="b-compartir" title="Oculta IPs y enlaces en pantalla; para enviar, genera la versión para compartir">Modo compartir</button>
+    <button type="button" id="b-compartir" aria-pressed="false" title="Oculta IPs y enlaces en pantalla; para enviar, genera la versión para compartir">Modo compartir</button>
 {% endif %}
-    <button type="button" id="b-imprimir">Imprimir A3</button>
+    <button type="button" id="b-imprimir" title="Una hoja A3 apaisada">Imprimir A3</button>
   </div>
 </header>
-<main>
-<section class="indicadores">
-{% for nombre, valor in indicadores %}
-  <div class="indicador"><b>{{ valor }}</b><span>{{ nombre }}</span></div>
-{% endfor %}
-</section>
 
-<section class="esquema">
-<svg viewBox="0 0 {{ esquema.ancho }} {{ esquema.alto }}" role="img" aria-label="Esquema de capas">
-  <defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
-{% for y, texto, color in esquema.etiquetas %}
-  <text class="fila" x="8" y="{{ '%.1f' % (y + 4) }}" style="fill: {{ color }}">{{ texto }}</text>
+<div class="kpis">
+{% for valor, etiqueta, clase in indicadores %}
+  <div class="kpi{% if clase %} {{ clase }}{% endif %}"><b>{{ valor }}</b> <span>{{ etiqueta }}</span></div>
 {% endfor %}
-{% for x1, y1, x2, y2 in esquema.flechas %}
-  <line x1="{{ '%.1f' % x1 }}" y1="{{ '%.1f' % y1 }}" x2="{{ '%.1f' % x2 }}" y2="{{ '%.1f' % y2 }}" marker-end="url(#flecha)"/>
-{% endfor %}
-{% for e in esquema.enlaces %}
-  <path class="enlace" d="{{ e.d }}"/>
-{% if e.texto %}
-  <text class="enlace" x="{{ '%.1f' % e.tx }}" y="{{ '%.1f' % e.ty }}">{{ e.texto }}</text>
+</div>
+
+<section class="esquema" aria-label="Esquema de la red">
+<svg class="mapa" viewBox="0 0 {{ esquema.ancho }} {{ esquema.alto }}" role="img" aria-label="Esquema de capas de la red">
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa1ad"/></marker></defs>
+{% for g in esquema.grupos %}
+{% if g.neutro %}
+  <text x="{{ '%.1f' % (g.x + 4) }}" y="{{ '%.1f' % (g.y + 17) }}" class="t-g" style="fill: {{ g.color }}">{{ g.titulo }}</text>
+{% else %}
+  <rect x="{{ '%.1f' % g.x }}" y="{{ '%.1f' % g.y }}" width="{{ '%.1f' % g.w }}" height="{{ '%.1f' % g.h }}" rx="10" style="fill: color-mix(in srgb, {{ g.color }} 10%, var(--card)); stroke: {{ g.color }}" stroke-dasharray="5 4"/>
+  <text x="{{ '%.1f' % (g.x + 12) }}" y="{{ '%.1f' % (g.y + 18) }}" class="t-g" style="fill: {{ g.color }}">{{ g.titulo }}</text>
 {% endif %}
+{% endfor %}
+{% for f in esquema.flechas %}
+  <path class="flecha" d="{{ f.d }}" marker-end="url(#fl)"{% if f.punteado %} stroke-dasharray="4 3"{% endif %}/>
 {% endfor %}
 {% for c in esquema.cajas %}
-  <g>
-    <rect class="caja" x="{{ '%.1f' % c.x }}" y="{{ '%.1f' % c.y }}" width="{{ '%.1f' % c.w }}" height="{{ c.h }}" rx="5" style="stroke: {{ c.color }}"/>
-    <circle class="{{ c.estado }}" cx="{{ '%.1f' % (c.x + 9) }}" cy="{{ '%.1f' % (c.y + 11) }}" r="3.5" style="fill: {{ {'ok': '#2f9e44', 'caido': '#e03131', 'sin': '#adb5bd'}[c.estado] }}"/>
-    <text x="{{ '%.1f' % (c.x + 17) }}" y="{{ '%.1f' % (c.y + 14) }}">{{ c.nombre }}</text>
-{% if c.ip %}
-    <text class="ip priv" x="{{ '%.1f' % (c.x + 17) }}" y="{{ '%.1f' % (c.y + 27) }}">{{ c.ip }}</text>
+{% set color_pt = {'ok': '#16a34a', 'caido': '#dc2626', 'sin': '#9ca3af'}[c.estado] %}
+{% if c.pastilla %}
+  <rect x="{{ '%.1f' % c.x }}" y="{{ '%.1f' % c.y }}" width="{{ '%.1f' % c.w }}" height="{{ c.h }}" rx="{{ c.h / 2 }}" style="fill: {{ c.color }}"/>
+  <text x="{{ '%.1f' % (c.x + c.w / 2) }}" y="{{ '%.1f' % (c.y + 17) }}" text-anchor="middle" class="t-b" style="fill: #fff">{{ c.nombre }}{% if c.ip %} <tspan class="priv">{{ c.ip }}</tspan>{% endif %}</text>
+  <text x="{{ '%.1f' % (c.x + c.w / 2) }}" y="{{ '%.1f' % (c.y + 32) }}" text-anchor="middle" style="fill: #fff; opacity: .85; font-size: 11px">{{ c.sub }}</text>
+{% else %}
+  <rect class="{{ 'neutra' if c.neutra else 'caja' }}" x="{{ '%.1f' % c.x }}" y="{{ '%.1f' % c.y }}" width="{{ '%.1f' % c.w }}" height="{{ c.h }}" rx="8"{% if not c.neutra %} style="stroke: {{ c.color }}"{% endif %}{% if c.punteada %} stroke-dasharray="4 3"{% endif %}/>
+{% if c.id %}
+  <circle cx="{{ '%.1f' % (c.x + 12) }}" cy="{{ '%.1f' % (c.y + 15) }}" r="4" style="fill: {{ color_pt }}"/>
 {% endif %}
-  </g>
+  <text x="{{ '%.1f' % (c.x + (22 if c.id else c.w / 2)) }}" y="{{ '%.1f' % (c.y + 19) }}"{% if not c.id %} text-anchor="middle"{% endif %} class="t-b">{{ c.nombre }}</text>
+{% if c.sub %}
+  <text x="{{ '%.1f' % (c.x + 12) }}" y="{{ '%.1f' % (c.y + 36) }}" class="t-m">{{ c.sub }}</text>
+{% endif %}
+{% if c.ip %}
+  <text x="{{ '%.1f' % (c.x + 12) }}" y="{{ '%.1f' % (c.y + 51) }}" class="t-ip priv">{{ c.ip }}</text>
+{% endif %}
+{% endif %}
+{% endfor %}
+{% for e in esquema.enlaces %}
+  <path class="enlace" d="{{ e.d }}" style="stroke: {{ colores.acento }}"/>
+{% if e.texto %}
+  <text x="{{ '%.1f' % e.tx }}" y="{{ '%.1f' % e.ty }}" class="t-m">{{ e.texto }}</text>
+{% endif %}
 {% endfor %}
 </svg>
+<div class="leyenda">
+{% for color, nombre in esquema.leyenda %}
+  <span><i style="background: {{ color }}"></i>{{ nombre }}</span>
+{% endfor %}
+  <span><span class="pt ok"></span> responde · <span class="pt caido"></span> caído · <span class="pt"></span> sin sonda</span>
+</div>
 </section>
 
 {% for capa, tarjetas in secciones %}
-<section style="--capa: {{ capa.color }}">
-<h2>{{ capa.nombre }}</h2>
-<div class="tarjetas">
+<h2 class="seccion">{{ capa.nombre }}</h2>
+<section class="grid">
 {% for t in tarjetas %}
-  <article class="tarjeta" id="h-{{ t.id }}">
-    <div class="cab">
-      <svg><use href="#i-{{ t.icono }}"/></svg>
-      <span class="punto {{ t.estado }}" title="{{ {'ok': 'en marcha', 'caido': 'no responde', 'sin': 'sin sonda'}[t.estado] }}"></span>
-      <span class="nombre">{{ t.nombre }}</span>
-      <span class="tipo">{{ t.tipo }}</span>
-    </div>
+  <article class="card" id="h-{{ t.id }}" style="--c: {{ capa.color }}">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-{{ t.icono }}"/></svg><h2>{{ t.nombre }}</h2><span class="pt {{ t.estado }}" title="{{ {'ok': 'responde', 'caido': 'no responde', 'sin': 'sin sonda'}[t.estado] }}"></span>{% if t.ips %}<span class="ip priv">{{ t.ips | join(' · ') }}</span>{% endif %}<span class="tag">{{ capa.nombre.split('·')[0] | trim }}</span></div>
 {% if t.rol %}
-    <div class="rol">{{ t.rol }}</div>
+      <div class="rol">{{ t.rol }}</div>
 {% endif %}
-{% if t.ips %}
-    <div class="ips priv">{{ t.ips | join(' · ') }}</div>
-{% endif %}
+    </div>
+{% if t.hardware or t.medidores %}
+    <div class="hw">
 {% if t.hardware %}
-    <dl>
+      <dl>
 {% for k, v in t.hardware %}
-      <dt>{{ k }}</dt><dd>{{ v }}</dd>
+        <dt>{{ k }}</dt><dd>{{ v }}</dd>
 {% endfor %}
-    </dl>
+      </dl>
 {% endif %}
 {% if t.medidores %}
-    <div class="medidores">
+      <div class="medidores">
 {% for md in t.medidores %}
-      <div class="medidor{% if md.aviso %} aviso{% endif %}"><div class="etq"><span>{{ md.nombre }}</span><span>{{ md.texto }}</span></div><div class="barra"><i style="width: {{ '%.0f' % md.pct }}%"></i></div></div>
+        <div class="medidor"><span class="lab">{{ md.nombre }}</span><div class="barra"><i{% if md.aviso %} class="alto"{% endif %} style="width: {{ '%.0f' % md.pct }}%"></i></div><span class="val">{{ md.texto }}</span></div>
 {% endfor %}
+      </div>
+{% endif %}
     </div>
 {% endif %}
+    <div class="svc">
 {% for grupo, chips in t.grupos %}
-    <div class="grupo">{{ grupo }}</div>
-    <div class="chips">
+      <div class="grupo"><h3>{{ grupo }}</h3><div class="chips">
 {% for c in chips %}
 {% if c.url %}
-      <a class="chip" href="{{ c.url }}" target="_blank" rel="noopener" title="{{ c.detalle }}"><span class="punto {{ c.estado }}"></span>{{ c.nombre }}</a>
+        <a class="chip" href="{{ c.url }}" target="_blank" rel="noopener"{% if c.detalle %} title="{{ c.detalle }}"{% endif %}>{% if c.estado != 'sin' %}<span class="pt {{ c.estado }}"></span>{% endif %}{{ c.nombre }}</a>
 {% else %}
-      <span class="chip" title="{{ c.detalle }}"><span class="punto {{ c.estado }}"></span>{{ c.nombre }}</span>
+        <span class="chip"{% if c.detalle %} title="{{ c.detalle }}"{% endif %}>{% if c.estado != 'sin' %}<span class="pt {{ c.estado }}"></span>{% endif %}{{ c.nombre }}</span>
 {% endif %}
 {% endfor %}
-    </div>
+      </div></div>
 {% endfor %}
-{% if t.pie %}
-    <div class="pie-tarjeta">{{ t.pie | join(' · ') }}</div>
+    </div>
+{% if t.pie or t.nota %}
+    <div class="pie"><span>{{ t.pie | join(' · ') }}</span><span>{{ t.nota or '' }}</span></div>
 {% endif %}
   </article>
 {% endfor %}
-</div>
 </section>
 {% endfor %}
+
+{% if notas or webs %}
+<div class="extras">
+{% if notas %}
+  <div class="nota">
+    <h3>Cómo encaja</h3>
+    <ul>
+{% for n in notas %}
+      <li>{{ n }}</li>
+{% endfor %}
+    </ul>
+  </div>
+{% endif %}
 {% if webs %}
-<section style="--capa: {{ colores.acento }}">
-<h2>Webs por nombre</h2>
-<div class="chips">
+  <div class="nota">
+    <h3>Webs por nombre</h3>
+    <div class="chips">
 {% for c in webs %}
 {% if c.url %}
-  <a class="chip" href="{{ c.url }}" target="_blank" rel="noopener" title="{{ c.detalle }}"><span class="punto {{ c.estado }}"></span>{{ c.nombre }}</a>
+      <a class="chip" href="{{ c.url }}" target="_blank" rel="noopener"><span class="pt {{ c.estado }}"></span>{{ c.nombre }}</a>
 {% else %}
-  <span class="chip"><span class="punto {{ c.estado }}"></span>{{ c.nombre }}</span>
+      <span class="chip"><span class="pt {{ c.estado }}"></span>{{ c.nombre }}</span>
 {% endif %}
 {% endfor %}
+    </div>
+  </div>
+{% endif %}
 </div>
-</section>
 {% endif %}
-{% if notas %}
-<section class="notas">
-<h2 style="--capa: {{ colores.primario }}">Cómo encaja</h2>
-<ul>
-{% for n in notas %}
-  <li>{{ n }}</li>
-{% endfor %}
-</ul>
-</section>
-{% endif %}
-</main>
+
 <footer>
 Generado por vigia {{ version }} el {{ fecha }}{% if compartir %}, versión para compartir: sin IPs, enlaces ni nombres internos{% endif %}.
-Equipos, servicios y webs: site.yaml del sitio (y su bloque infografia).
-Estado: Prometheus del sitio (up de node_exporter y windows_exporter, ping y sondas de blackbox).
-Hardware y sistema: node_exporter (DMI, cpu.info, os y uname) y windows_exporter. Medidores: RAM, disco raíz,
-temperatura máxima y carga de 5 min por núcleo. Contenedores: cAdvisor. Gris: sin sonda o sin dato.
+Equipos, servicios y webs: site.yaml del sitio (y su bloque infografia). Estado: Prometheus del sitio (up de
+node_exporter y windows_exporter, ping y sondas de blackbox). Hardware y sistema: node_exporter (DMI, cpu.info, os y
+uname) y windows_exporter. Medidores: RAM, disco raíz, temperatura máxima y carga de 5 min por núcleo. Contenedores:
+cAdvisor. Gris: sin sonda o sin dato.
 </footer>
+
+</div>
 <script>
 (function () {
-  var html = document.documentElement;
-  document.getElementById("b-tema").onclick = function () {
-    html.dataset.tema = html.dataset.tema === "dark" ? "light" : "dark";
+  var b = document.body;
+  var bt = document.getElementById("b-tema");
+  bt.onclick = function () {
+    var oscuro = b.classList.toggle("oscuro");
+    bt.setAttribute("aria-pressed", oscuro ? "true" : "false");
   };
   var bc = document.getElementById("b-compartir");
   if (bc) bc.onclick = function () {
-    document.body.classList.toggle("compartir");
-    document.querySelectorAll("a.chip").forEach(function (a) {
-      if (document.body.classList.contains("compartir")) { a.dataset.href = a.getAttribute("href"); a.removeAttribute("href"); }
-      else if (a.dataset.href) { a.setAttribute("href", a.dataset.href); }
-    });
+    bc.setAttribute("aria-pressed", b.classList.toggle("compartir") ? "true" : "false");
   };
   document.getElementById("b-imprimir").onclick = function () { window.print(); };
 })();

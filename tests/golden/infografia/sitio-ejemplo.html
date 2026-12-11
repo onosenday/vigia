@@ -1,380 +1,409 @@
 <!DOCTYPE html>
-<html lang="es" data-tema="dark">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="vigia 0.5.8">
-<title>Oficina de ejemplo · infografía</title>
+<title>Oficina de ejemplo · Infografía</title>
 <style>
-:root { --primario: #0b7285; --acento: #e8590c; }
-[data-tema="light"] { --fondo: #f4f5f7; --tarjeta: #fff; --texto: #1f2328; --suave: #57606a; --borde: #d0d7de; --barra: #e9ecef; }
-[data-tema="dark"] { --fondo: #111418; --tarjeta: #1b1f24; --texto: #e6edf3; --suave: #9aa4ae; --borde: #30363d; --barra: #2d333b; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-a { color: inherit; }
-header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 3px solid var(--primario); background: var(--tarjeta); }
-header img { height: 34px; }
-header h1 { font-size: 17px; margin: 0; }
-header .fecha { color: var(--suave); font-size: 11px; }
-header .botones { margin-left: auto; display: flex; gap: 6px; }
-button { font: inherit; padding: 3px 9px; border: 1px solid var(--borde); border-radius: 4px; background: var(--fondo); color: var(--texto); cursor: pointer; }
-button:hover { border-color: var(--acento); }
-main { padding: 12px 16px; }
-.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.indicador { background: var(--tarjeta); border: 1px solid var(--borde); border-left: 3px solid var(--acento); border-radius: 5px; padding: 6px 10px; }
-.indicador b { display: block; font-size: 15px; }
-.indicador span { color: var(--suave); font-size: 11px; }
-.esquema { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 5px; padding: 6px; margin-bottom: 12px; }
-.esquema svg { width: 100%; height: auto; display: block; }
-.esquema text { fill: var(--texto); font-size: 11px; }
-.esquema .ip { fill: var(--suave); font-size: 9px; }
-.esquema .fila { font-weight: 600; font-size: 11px; }
-.esquema rect.caja { fill: var(--tarjeta); stroke-width: 1.5; }
-.esquema line { stroke: var(--suave); stroke-width: 1.2; }
-.esquema path.enlace { fill: none; stroke: var(--acento); stroke-width: 1.4; stroke-dasharray: 4 3; }
-.esquema text.enlace { fill: var(--acento); font-size: 9.5px; }
-.rol { font-size: 11px; color: var(--suave); font-style: italic; }
-.notas { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 5px; padding: 6px 12px; margin-top: 12px; }
-.notas ul { margin: 4px 0; padding-left: 18px; }
-h2 { font-size: 13px; margin: 14px 0 6px; padding-left: 8px; border-left: 4px solid var(--capa); }
-.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-top: 3px solid var(--capa); border-radius: 5px; padding: 8px 10px; break-inside: avoid; display: flex; flex-direction: column; gap: 5px; }
-.cab { display: flex; align-items: center; gap: 7px; }
-.cab svg { width: 22px; height: 22px; color: var(--capa); flex: none; }
-.cab .nombre { font-weight: 600; font-size: 13px; }
-.cab .tipo { margin-left: auto; font-size: 10px; color: var(--suave); border: 1px solid var(--borde); border-radius: 8px; padding: 0 6px; }
-.ips { color: var(--suave); font-size: 11px; font-family: ui-monospace, monospace; }
-.punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.ok { background: #2f9e44; } .caido { background: #e03131; } .sin { background: #adb5bd; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 1px 8px; margin: 0; font-size: 11px; }
-dt { color: var(--suave); } dd { margin: 0; }
-.medidores { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
-.medidor { font-size: 10px; }
-.medidor .barra { height: 5px; background: var(--barra); border-radius: 3px; overflow: hidden; margin-top: 1px; }
-.medidor .barra i { display: block; height: 100%; background: var(--primario); }
-.medidor.aviso .barra i { background: var(--acento); }
-.medidor .etq { display: flex; justify-content: space-between; color: var(--suave); }
-.grupo { font-size: 10px; color: var(--suave); margin-top: 2px; }
-.chips { display: flex; flex-wrap: wrap; gap: 3px; }
-.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; padding: 1px 7px; border: 1px solid var(--borde); border-radius: 10px; text-decoration: none; }
-a.chip:hover { border-color: var(--acento); }
-.pie-tarjeta { margin-top: auto; font-size: 10px; color: var(--suave); border-top: 1px dashed var(--borde); padding-top: 3px; }
-footer { padding: 10px 16px 16px; color: var(--suave); font-size: 10.5px; }
-.compartir .priv { visibility: hidden; }
-@media print {
-  @page { size: A3 landscape; margin: 8mm; }
-  html { --fondo: #fff; --tarjeta: #fff; --texto: #1f2328; --suave: #57606a; --borde: #d0d7de; --barra: #e9ecef; }
-  body { zoom: .74; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .botones { display: none !important; }
-  .esquema svg { max-height: 62mm; }
-  .tarjeta, .indicador, .esquema { break-inside: avoid; }
-}
+  :root {
+    --primario: #0b7285; --acento: #e8590c;
+    --bg: #f4f5f7; --card: #fff; --ink: #1d2330; --muted: #6b7280; --line: #e3e6eb; --bar: #d9dde3;
+    --neutra: #eef0f3; --neutra-borde: #9aa1ad;
+    --ok: #16a34a; --mal: #dc2626; --sin: #9ca3af; --aviso: #d97706;
+  }
+  body.oscuro {
+    --bg: #0f141b; --card: #171d26; --ink: #e5e9f0; --muted: #94a0b2; --line: #2a3340; --bar: #2a3340;
+    --neutra: #232a34;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 14px 20px 24px; }
+  svg.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6;
+            stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Cabecera */
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  header .logo { height: 30px; }
+  h1 { font-size: 18px; margin: 0; }
+  header .fecha { color: var(--muted); font-size: 12px; }
+  .acciones { margin-left: auto; display: flex; gap: 6px; }
+  .acciones button { font: inherit; font-size: 12px; background: var(--card); color: var(--ink);
+                     border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  .acciones button[aria-pressed="true"] { background: var(--primario); border-color: var(--primario); color: #fff; }
+  .kpis { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; }
+  .kpi b { font-size: 14px; }
+  .kpi span { color: var(--muted); }
+  .kpi.ok b { color: var(--ok); } .kpi.mal b { color: var(--aviso); }
+
+  /* Esquema */
+  .esquema { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .esquema svg.mapa { width: 100%; height: auto; display: block; }
+  .mapa text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  .mapa .t-m { fill: var(--muted); font-size: 11px; }
+  .mapa .t-b { font-weight: 600; }
+  .mapa .t-g { font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+  .mapa .t-ip { fill: var(--muted); font: 10.5px ui-monospace, monospace; }
+  .mapa .caja { fill: var(--card); }
+  .mapa .neutra { fill: var(--neutra); stroke: var(--neutra-borde); }
+  .mapa .flecha { fill: none; stroke: var(--neutra-borde); stroke-width: 2; }
+  .mapa .enlace { fill: none; stroke-width: 2; stroke-dasharray: 4 3; }
+  .leyenda { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+  /* Tarjetas */
+  .seccion { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1200px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px)  { .grid { grid-template-columns: 1fr; } }
+  .card { --cbg: color-mix(in srgb, var(--c) 13%, var(--card));
+          background: var(--card); border: 1px solid var(--line); border-radius: 8px; border-top: 4px solid var(--c);
+          display: flex; flex-direction: column; break-inside: avoid; }
+  .head { padding: 9px 12px 7px; border-bottom: 1px solid var(--line); }
+  .head .nombre { display: flex; align-items: center; gap: 7px; }
+  .head .nombre .ico { color: var(--c); width: 20px; height: 20px; }
+  .head h2 { font-size: 16px; margin: 0; white-space: nowrap; }
+  .head .ip { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+  .head .rol { margin-top: 2px; color: var(--c); font-weight: 600; font-size: 12px; }
+  .tag { background: var(--cbg); color: var(--c); border-radius: 4px; padding: 0 6px; font-size: 11px; font-weight: 600; margin-left: auto; white-space: nowrap; text-transform: uppercase; }
+  .pt { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; background: var(--sin); }
+  .pt.ok { background: var(--ok); } .pt.caido { background: var(--mal); }
+
+  .hw { padding: 7px 12px; border-bottom: 1px solid var(--line); }
+  .hw dl { display: grid; grid-template-columns: 56px 1fr; gap: 1px 8px; margin: 0; }
+  .hw dt { color: var(--muted); }
+  .hw dd { margin: 0; }
+  .medidores { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; margin-top: 5px; }
+  .medidor { display: grid; grid-template-columns: 46px 1fr auto; gap: 6px; align-items: center; }
+  .medidor .lab { color: var(--muted); font-size: 12px; }
+  .medidor .val { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .barra { height: 6px; background: var(--bar); border-radius: 3px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--c); border-radius: 3px; }
+  .barra i.alto { background: var(--aviso); }
+
+  .svc { padding: 7px 12px 9px; flex: 1; }
+  .grupo { margin-bottom: 5px; }
+  .grupo h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 3px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--cbg, var(--neutra)); border-radius: 4px;
+          padding: 1px 6px; font-size: 12px; white-space: nowrap; text-decoration: none; }
+  a.chip:hover { outline: 1px solid var(--c, var(--primario)); }
+  .chip .pt { width: 6px; height: 6px; }
+  .pie { padding: 5px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px;
+         display: flex; justify-content: space-between; gap: 8px; }
+
+  .extras { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 900px) { .extras { grid-template-columns: 1fr; } }
+  .nota { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+  .nota h3 { font-size: 13px; margin: 0 0 5px; }
+  .nota ul { margin: 0; padding-left: 18px; }
+  .nota li { margin: 2px 0; }
+  footer { margin-top: 10px; color: var(--muted); font-size: 11px; }
+
+  /* Vista rápida: oculta IPs y enlaces en pantalla (para enviar, la versión generada con --compartir) */
+  body.compartir .priv { display: none !important; }
+  body.compartir a.chip { pointer-events: none; }
+
+  /* Impresión: una hoja A3 apaisada, siempre en claro */
+  @page { size: A3 landscape; margin: 7mm; }
+  @media print {
+    body, body.oscuro { --bg: #fff; --card: #fff; --ink: #1d2330; --muted: #6b7280; --line: #d9dde3; --bar: #e3e6eb; --neutra: #eef0f3; }
+    .acciones { display: none; }
+    .wrap { max-width: none; padding: 0; zoom: .74; }
+    .grid { grid-template-columns: repeat(4, 1fr) !important; }
+    .extras { grid-template-columns: 2fr 1fr !important; }
+    .card, .nota, .esquema { break-inside: avoid; }
+    .esquema svg.mapa { max-height: 62mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
-<body>
+<body class="oscuro">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="i-servidor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><circle cx="7" cy="6.5" r=".8" fill="currentColor"/><circle cx="7" cy="17.5" r=".8" fill="currentColor"/></symbol>
-    <symbol id="i-router" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="13" width="20" height="7" rx="1.5"/><path d="M7 13 5 6M17 13l2-7"/><circle cx="6.5" cy="16.5" r=".8" fill="currentColor"/><circle cx="10" cy="16.5" r=".8" fill="currentColor"/></symbol>
-    <symbol id="i-ap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9a11 11 0 0 1 16 0M7 12.5a6.5 6.5 0 0 1 10 0M10 16a2.5 2.5 0 0 1 4 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></symbol>
-    <symbol id="i-nas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 7h8M8 11h8M8 15h8"/></symbol>
-    <symbol id="i-placa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="8" y="9" width="6" height="6"/><path d="M17 8v2M17 14v2"/></symbol>
-    <symbol id="i-windows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="13" rx="1.5"/><path d="M8 21h8M12 16v5"/></symbol>
-    <symbol id="i-impresora" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><rect x="7" y="14" width="10" height="7"/></symbol>
-    <symbol id="i-sai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="m13 7-3 5h4l-3 5"/></symbol>
-    <symbol id="i-vip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
-  </defs>
+  <symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M8 13l-2-7M16 13l2-7"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-ap" viewBox="0 0 24 24"><path d="M5 9a10 10 0 0 1 14 0M8 12a6 6 0 0 1 8 0M11 15a2 2 0 0 1 2 0"/><rect x="9" y="17" width="6" height="4" rx="1"/></symbol>
+  <symbol id="i-impresora" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-nas" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 9.5h8M8 13h8M8 16.5h8"/></symbol>
+  <symbol id="i-pi" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="8" y="9" width="5" height="5"/><path d="M16 9h2M16 12h2M5 3v2M8 3v2M11 3v2"/></symbol>
+  <symbol id="i-minipc" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h4M16 12h.01M7 20h10"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/><path d="M4 17v3"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-sai" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="m13 7-3 5h4l-3 5"/></symbol>
+  <symbol id="i-vip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-otro" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6"/></symbol>
 </svg>
+
+<div class="wrap">
+
 <header>
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMjgiIGZpbGw9IiMwYjcyODUiLz48L3N2Zz4K" alt="Ejemplo">
-  <div>
-    <h1>Oficina de ejemplo</h1>
-    <div class="fecha">Datos del 11-12-2026 09:30</div>
-  </div>
-  <div class="botones">
-    <button type="button" id="b-tema">Tema</button>
-    <button type="button" id="b-compartir" title="Oculta IPs y enlaces en pantalla; para enviar, genera la versión para compartir">Modo compartir</button>
-    <button type="button" id="b-imprimir">Imprimir A3</button>
+  <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMjgiIGZpbGw9IiMwYjcyODUiLz48L3N2Zz4K" alt="Ejemplo">
+  <h1>Oficina de ejemplo</h1>
+  <span class="fecha">servidores, equipos de red y servicios · datos del 11-12-2026 09:30</span>
+  <div class="acciones">
+    <button type="button" id="b-tema" aria-pressed="true" title="Tema claro u oscuro">Oscuro</button>
+    <button type="button" id="b-compartir" aria-pressed="false" title="Oculta IPs y enlaces en pantalla; para enviar, genera la versión para compartir">Modo compartir</button>
+    <button type="button" id="b-imprimir" title="Una hoja A3 apaisada">Imprimir A3</button>
   </div>
 </header>
-<main>
-<section class="indicadores">
-  <div class="indicador"><b>2 / 4</b><span>Servidores en marcha</span></div>
-  <div class="indicador"><b>3 / 5</b><span>Sondas que responden</span></div>
-  <div class="indicador"><b>5</b><span>Contenedores</span></div>
-  <div class="indicador"><b>24.0 GB</b><span>RAM total</span></div>
-  <div class="indicador"><b>4.7 TB · 71 % usado</b><span>Almacenamiento</span></div>
-  <div class="indicador"><b>≈ 37 W</b><span>Consumo declarado</span></div>
-</section>
 
-<section class="esquema">
-<svg viewBox="0 0 1000 294" role="img" aria-label="Esquema de capas">
-  <defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
-  <text class="fila" x="8" y="31.0" style="fill: #495057">Internet</text>
-  <text class="fila" x="8" y="91.0" style="fill: #7048e8">Red</text>
-  <text class="fila" x="8" y="151.0" style="fill: #d6336c">Core · siempre encendida</text>
-  <text class="fila" x="8" y="211.0" style="fill: #1c7ed6">Servicios · Almacén</text>
-  <text class="fila" x="8" y="271.0" style="fill: #e8590c">Puestos y periféricos</text>
-  <line x1="570.0" y1="46.0" x2="570.0" y2="68.0" marker-end="url(#flecha)"/>
-  <line x1="570.0" y1="106.0" x2="570.0" y2="128.0" marker-end="url(#flecha)"/>
-  <line x1="570.0" y1="166.0" x2="570.0" y2="188.0" marker-end="url(#flecha)"/>
-  <line x1="570.0" y1="226.0" x2="570.0" y2="248.0" marker-end="url(#flecha)"/>
-  <path class="enlace" d="M412.0 224.0 Q570.0 248.0 728.0 224.0"/>
-  <text class="enlace" x="468.9" y="237.0">NFS · copias</text>
-  <g>
-    <rect class="caja" x="495.0" y="10.0" width="150.0" height="34" rx="5" style="stroke: #495057"/>
-    <circle class="sin" cx="504.0" cy="21.0" r="3.5" style="fill: #adb5bd"/>
-    <text x="512.0" y="24.0">Internet</text>
-  </g>
-  <g>
-    <rect class="caja" x="495.0" y="70.0" width="150.0" height="34" rx="5" style="stroke: #7048e8"/>
-    <circle class="ok" cx="504.0" cy="81.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="512.0" y="84.0">router</text>
-    <text class="ip priv" x="512.0" y="97.0">10.99.0.1</text>
-  </g>
-  <g>
-    <rect class="caja" x="416.0" y="130.0" width="150.0" height="34" rx="5" style="stroke: #d6336c"/>
-    <circle class="ok" cx="425.0" cy="141.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="433.0" y="144.0">VIP DNS</text>
-    <text class="ip priv" x="433.0" y="157.0">10.99.0.2</text>
-  </g>
-  <g>
-    <rect class="caja" x="574.0" y="130.0" width="150.0" height="34" rx="5" style="stroke: #d6336c"/>
-    <circle class="ok" cx="583.0" cy="141.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="591.0" y="144.0">Nodo 1</text>
-    <text class="ip priv" x="591.0" y="157.0">10.99.0.10</text>
-  </g>
-  <g>
-    <rect class="caja" x="337.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #1c7ed6"/>
-    <circle class="ok" cx="346.0" cy="201.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="354.0" y="204.0">nodo2</text>
-    <text class="ip priv" x="354.0" y="217.0">10.99.0.11</text>
-  </g>
-  <g>
-    <rect class="caja" x="495.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #1c7ed6"/>
-    <circle class="sin" cx="504.0" cy="201.0" r="3.5" style="fill: #adb5bd"/>
-    <text x="512.0" y="204.0">dc1</text>
-    <text class="ip priv" x="512.0" y="217.0">10.99.0.31</text>
-  </g>
-  <g>
-    <rect class="caja" x="653.0" y="190.0" width="150.0" height="34" rx="5" style="stroke: #2b8a3e"/>
-    <circle class="ok" cx="662.0" cy="201.0" r="3.5" style="fill: #2f9e44"/>
-    <text x="670.0" y="204.0">NAS</text>
-    <text class="ip priv" x="670.0" y="217.0">10.99.0.20</text>
-  </g>
-  <g>
-    <rect class="caja" x="416.0" y="250.0" width="150.0" height="34" rx="5" style="stroke: #e8590c"/>
-    <circle class="caido" cx="425.0" cy="261.0" r="3.5" style="fill: #e03131"/>
-    <text x="433.0" y="264.0">puesto1</text>
-    <text class="ip priv" x="433.0" y="277.0">10.99.0.30</text>
-  </g>
-  <g>
-    <rect class="caja" x="574.0" y="250.0" width="150.0" height="34" rx="5" style="stroke: #e8590c"/>
-    <circle class="caido" cx="583.0" cy="261.0" r="3.5" style="fill: #e03131"/>
-    <text x="591.0" y="264.0">Impresora planta 1</text>
-    <text class="ip priv" x="591.0" y="277.0">10.99.0.40</text>
-  </g>
+<div class="kpis">
+  <div class="kpi mal"><b>● 2 / 4</b> <span>servidores en marcha</span></div>
+  <div class="kpi mal"><b>● 3 / 5</b> <span>sondas de servicios y webs responden</span></div>
+  <div class="kpi"><b>5</b> <span>contenedores (cAdvisor)</span></div>
+  <div class="kpi"><b>24 GB</b> <span>RAM</span></div>
+  <div class="kpi"><b>4,7 TB</b> <span>almacén (71 %)</span></div>
+  <div class="kpi"><b>≈ 37 W</b> <span>consumo declarado</span></div>
+</div>
+
+<section class="esquema" aria-label="Esquema de la red">
+<svg class="mapa" viewBox="0 0 1212 290" role="img" aria-label="Esquema de capas de la red">
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa1ad"/></marker></defs>
+  <text x="188.0" y="114.0" class="t-g" style="fill: #4b5563">RED</text>
+  <rect x="452.0" y="72.0" width="214.0" height="146.0" rx="10" style="fill: color-mix(in srgb, #0e7c86 10%, var(--card)); stroke: #0e7c86" stroke-dasharray="5 4"/>
+  <text x="464.0" y="90.0" class="t-g" style="fill: #0e7c86">CORE · SIEMPRE ENCENDIDA</text>
+  <rect x="720.0" y="10.0" width="214.0" height="164.0" rx="10" style="fill: color-mix(in srgb, #c2551a 10%, var(--card)); stroke: #c2551a" stroke-dasharray="5 4"/>
+  <text x="732.0" y="28.0" class="t-g" style="fill: #c2551a">SERVICIOS</text>
+  <rect x="720.0" y="184.0" width="214.0" height="96.0" rx="10" style="fill: color-mix(in srgb, #7a4fc9 10%, var(--card)); stroke: #7a4fc9" stroke-dasharray="5 4"/>
+  <text x="732.0" y="202.0" class="t-g" style="fill: #7a4fc9">ALMACÉN</text>
+  <rect x="988.0" y="63.0" width="214.0" height="164.0" rx="10" style="fill: color-mix(in srgb, #b7791f 10%, var(--card)); stroke: #b7791f" stroke-dasharray="5 4"/>
+  <text x="1000.0" y="81.0" class="t-g" style="fill: #b7791f">PUESTOS Y PERIFÉRICOS</text>
+  <path class="flecha" d="M132.0 145.0 L182.0 145.0" marker-end="url(#fl)"/>
+  <path class="flecha" d="M400.0 145.0 L450.0 145.0" marker-end="url(#fl)"/>
+  <path class="flecha" d="M668.0 145.0 L718.0 92.0" marker-end="url(#fl)"/>
+  <path class="flecha" d="M668.0 145.0 L718.0 232.0" marker-end="url(#fl)"/>
+  <path class="flecha" d="M936.0 92.0 L986.0 145.0" marker-end="url(#fl)"/>
+  <rect class="neutra" x="10.0" y="116.0" width="120.0" height="58" rx="8"/>
+  <text x="70.0" y="135.0" text-anchor="middle" class="t-b">Internet</text>
+  <rect class="neutra" x="196.0" y="123.0" width="190.0" height="58" rx="8"/>
+  <circle cx="208.0" cy="138.0" r="4" style="fill: #16a34a"/>
+  <text x="218.0" y="142.0" class="t-b">router</text>
+  <text x="208.0" y="159.0" class="t-m">router</text>
+  <text x="208.0" y="174.0" class="t-ip priv">10.99.0.1</text>
+  <rect x="464.0" y="98.0" width="190.0" height="40" rx="20.0" style="fill: #0e7c86"/>
+  <text x="559.0" y="115.0" text-anchor="middle" class="t-b" style="fill: #fff">VIP DNS <tspan class="priv">10.99.0.2</tspan></text>
+  <text x="559.0" y="130.0" text-anchor="middle" style="fill: #fff; opacity: .85; font-size: 11px">Juego</text>
+  <rect class="caja" x="464.0" y="148.0" width="190.0" height="58" rx="8" style="stroke: #0e7c86"/>
+  <circle cx="476.0" cy="163.0" r="4" style="fill: #16a34a"/>
+  <text x="486.0" y="167.0" class="t-b">Nodo 1</text>
+  <text x="476.0" y="184.0" class="t-m">DNS, proxy y monitorización</text>
+  <text x="476.0" y="199.0" class="t-ip priv">10.99.0.10</text>
+  <rect class="caja" x="732.0" y="36.0" width="190.0" height="58" rx="8" style="stroke: #c2551a"/>
+  <circle cx="744.0" cy="51.0" r="4" style="fill: #16a34a"/>
+  <text x="754.0" y="55.0" class="t-b">nodo2</text>
+  <text x="744.0" y="72.0" class="t-m">Ficheros y paneles</text>
+  <text x="744.0" y="87.0" class="t-ip priv">10.99.0.11</text>
+  <rect class="caja" x="732.0" y="104.0" width="190.0" height="58" rx="8" style="stroke: #c2551a"/>
+  <circle cx="744.0" cy="119.0" r="4" style="fill: #9ca3af"/>
+  <text x="754.0" y="123.0" class="t-b">dc1</text>
+  <text x="744.0" y="140.0" class="t-m">windows</text>
+  <text x="744.0" y="155.0" class="t-ip priv">10.99.0.31</text>
+  <rect class="caja" x="732.0" y="210.0" width="190.0" height="58" rx="8" style="stroke: #7a4fc9"/>
+  <circle cx="744.0" cy="225.0" r="4" style="fill: #16a34a"/>
+  <text x="754.0" y="229.0" class="t-b">NAS</text>
+  <text x="744.0" y="246.0" class="t-m">Panel y gestión</text>
+  <text x="744.0" y="261.0" class="t-ip priv">10.99.0.20</text>
+  <rect class="caja" x="1000.0" y="89.0" width="190.0" height="58" rx="8" style="stroke: #b7791f"/>
+  <circle cx="1012.0" cy="104.0" r="4" style="fill: #dc2626"/>
+  <text x="1022.0" y="108.0" class="t-b">puesto1</text>
+  <text x="1012.0" y="125.0" class="t-m">windows</text>
+  <text x="1012.0" y="140.0" class="t-ip priv">10.99.0.30</text>
+  <rect class="caja" x="1000.0" y="157.0" width="190.0" height="58" rx="8" style="stroke: #b7791f"/>
+  <circle cx="1012.0" cy="172.0" r="4" style="fill: #dc2626"/>
+  <text x="1022.0" y="176.0" class="t-b">Impresora planta 1</text>
+  <text x="1012.0" y="193.0" class="t-m">impresora</text>
+  <text x="1012.0" y="208.0" class="t-ip priv">10.99.0.40</text>
+  <path class="enlace" d="M924.0 65.0 h8 V239.0 h-8" style="stroke: #e8590c"/>
+  <text x="936.0" y="156.0" class="t-m">NFS · copias</text>
 </svg>
+<div class="leyenda">
+  <span><i style="background: #4b5563"></i>Red</span>
+  <span><i style="background: #0e7c86"></i>Core · siempre encendida</span>
+  <span><i style="background: #c2551a"></i>Servicios</span>
+  <span><i style="background: #7a4fc9"></i>Almacén</span>
+  <span><i style="background: #b7791f"></i>Puestos y periféricos</span>
+  <span><span class="pt ok"></span> responde · <span class="pt caido"></span> caído · <span class="pt"></span> sin sonda</span>
+</div>
 </section>
 
-<section style="--capa: #7048e8">
-<h2>Red</h2>
-<div class="tarjetas">
-  <article class="tarjeta" id="h-router">
-    <div class="cab">
-      <svg><use href="#i-router"/></svg>
-      <span class="punto ok" title="en marcha"></span>
-      <span class="nombre">router</span>
-      <span class="tipo">router</span>
+<h2 class="seccion">Red</h2>
+<section class="grid">
+  <article class="card" id="h-router" style="--c: #4b5563">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-router"/></svg><h2>router</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.1</span><span class="tag">Red</span></div>
     </div>
-    <div class="ips priv">10.99.0.1</div>
+    <div class="svc">
+    </div>
   </article>
+</section>
+<h2 class="seccion">Core · siempre encendida</h2>
+<section class="grid">
+  <article class="card" id="h-vip" style="--c: #0e7c86">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-vip"/></svg><h2>VIP DNS</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.2</span><span class="tag">Core</span></div>
+    </div>
+    <div class="svc">
+      <div class="grupo"><h3>Ocio</h3><div class="chips">
+        <span class="chip" title="10.99.0.2:25565"><span class="pt ok"></span>Juego</span>
+      </div></div>
+    </div>
+    <div class="pie"><span>IP virtual</span><span></span></div>
+  </article>
+  <article class="card" id="h-nodo1" style="--c: #0e7c86">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-minipc"/></svg><h2>Nodo 1</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.10</span><span class="tag">Core</span></div>
+      <div class="rol">DNS, proxy y monitorización</div>
+    </div>
+    <div class="hw">
+      <dl>
+        <dt>Equipo</dt><dd>Fabricante Mini-PC 1</dd>
+        <dt>CPU</dt><dd>CPU sintética 4C · 4 núcleos</dd>
+        <dt>Sistema</dt><dd>Debian GNU/Linux 13 (trixie) · kernel 6.12.0-1-amd64</dd>
+        <dt>Almacén</dt><dd>740 GB (46 %)</dd>
+      </dl>
+      <div class="medidores">
+        <div class="medidor"><span class="lab">RAM</span><div class="barra"><i style="width: 75%"></i></div><span class="val">12 / 16 GB</span></div>
+        <div class="medidor"><span class="lab">Disco</span><div class="barra"><i style="width: 50%"></i></div><span class="val">120 / 240 GB</span></div>
+        <div class="medidor"><span class="lab">Temp.</span><div class="barra"><i style="width: 52%"></i></div><span class="val">52 °C</span></div>
+        <div class="medidor"><span class="lab">Carga</span><div class="barra"><i style="width: 20%"></i></div><span class="val">20 %</span></div>
+      </div>
+    </div>
+    <div class="svc">
+      <div class="grupo"><h3>Red core</h3><div class="chips">
+        <span class="chip" title="pihole/pihole:latest">Pi-hole</span>
+      </div></div>
+      <div class="grupo"><h3>Monitorización</h3><div class="chips">
+        <span class="chip" title="grafana/grafana-oss:13">ejm-grafana</span>
+        <span class="chip" title="prom/prometheus:v3">ejm-prometheus</span>
+      </div></div>
+    </div>
+    <div class="pie"><span>3 contenedores · ≈ 12 W</span><span></span></div>
+  </article>
+</section>
+<h2 class="seccion">Servicios</h2>
+<section class="grid">
+  <article class="card" id="h-nodo2" style="--c: #c2551a">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-minipc"/></svg><h2>nodo2</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.11</span><span class="tag">Servicios</span></div>
+      <div class="rol">Ficheros y paneles</div>
+    </div>
+    <div class="hw">
+      <dl>
+        <dt>Equipo</dt><dd>Placas SA B-100</dd>
+        <dt>CPU</dt><dd>CPU de 2 núcleos (declarada) · 2 núcleos</dd>
+        <dt>Discos</dt><dd>SSD 250 GB (sistema) · HDD 4 TB (datos)</dd>
+        <dt>Almacén</dt><dd>4,0 TB (75 %)</dd>
+      </dl>
+      <div class="medidores">
+        <div class="medidor"><span class="lab">RAM</span><div class="barra"><i class="alto" style="width: 94%"></i></div><span class="val">7,5 / 8,0 GB</span></div>
+        <div class="medidor"><span class="lab">Temp.</span><div class="barra"><i class="alto" style="width: 81%"></i></div><span class="val">81 °C</span></div>
+        <div class="medidor"><span class="lab">Carga</span><div class="barra"><i class="alto" style="width: 95%"></i></div><span class="val">95 %</span></div>
+      </div>
+    </div>
+    <div class="svc">
+      <div class="grupo"><h3>Panel y gestión</h3><div class="chips">
+        <a class="chip" href="https://panel.ejemplo.lan/" target="_blank" rel="noopener" title="http://10.99.0.11:8000"><span class="pt ok"></span>Panel nodo2</a>
+      </div></div>
+      <div class="grupo"><h3>Monitorización</h3><div class="chips">
+        <span class="chip" title="prom/node-exporter">node-exporter</span>
+      </div></div>
+      <div class="grupo"><h3>Almacén</h3><div class="chips">
+        <span class="chip" title="10.99.0.11:445">Ficheros</span>
+      </div></div>
+      <div class="grupo"><h3>Otros</h3><div class="chips">
+        <span class="chip" title="ejemplo/&lt;panel&gt;:1">panel</span>
+      </div></div>
+    </div>
+    <div class="pie"><span>2 contenedores · ≈ 25 W</span><span>se puede apagar sin perder la red</span></div>
+  </article>
+  <article class="card" id="h-dc1" style="--c: #c2551a">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-pc"/></svg><h2>dc1</h2><span class="pt sin" title="sin sonda"></span><span class="ip priv">10.99.0.31</span><span class="tag">Servicios</span></div>
+    </div>
+    <div class="svc">
+    </div>
+  </article>
+</section>
+<h2 class="seccion">Almacén</h2>
+<section class="grid">
+  <article class="card" id="h-nas1" style="--c: #7a4fc9">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-nas"/></svg><h2>NAS</h2><span class="pt ok" title="responde"></span><span class="ip priv">10.99.0.20</span><span class="tag">Almacén</span></div>
+    </div>
+    <div class="hw">
+      <dl>
+        <dt>Equipo</dt><dd>NAS de 4 bahías</dd>
+        <dt>Discos</dt><dd>4 × HDD 4 TB (RAID 5)</dd>
+      </dl>
+    </div>
+    <div class="svc">
+      <div class="grupo"><h3>Panel y gestión</h3><div class="chips">
+        <a class="chip" href="https://10.99.0.20:5001" target="_blank" rel="noopener" title="https://10.99.0.20:5001"><span class="pt caido"></span>DSM</a>
+      </div></div>
+    </div>
+  </article>
+</section>
+<h2 class="seccion">Puestos y periféricos</h2>
+<section class="grid">
+  <article class="card" id="h-puesto1" style="--c: #b7791f">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-pc"/></svg><h2>puesto1</h2><span class="pt caido" title="no responde"></span><span class="ip priv">10.99.0.30</span><span class="tag">Puestos y periféricos</span></div>
+    </div>
+    <div class="hw">
+      <dl>
+        <dt>Sistema</dt><dd>Windows 11 Pro</dd>
+      </dl>
+    </div>
+    <div class="svc">
+    </div>
+  </article>
+  <article class="card" id="h-impresora1" style="--c: #b7791f">
+    <div class="head">
+      <div class="nombre"><svg class="ico"><use href="#i-impresora"/></svg><h2>Impresora planta 1</h2><span class="pt caido" title="no responde"></span><span class="ip priv">10.99.0.40</span><span class="tag">Puestos y periféricos</span></div>
+    </div>
+    <div class="svc">
+    </div>
+  </article>
+</section>
+
+<div class="extras">
+  <div class="nota">
+    <h3>Cómo encaja</h3>
+    <ul>
+      <li>Todo se abre por nombre: el DNS resuelve a la VIP y el proxy reparte.</li>
+    </ul>
+  </div>
+  <div class="nota">
+    <h3>Webs por nombre</h3>
+    <div class="chips">
+      <a class="chip" href="https://intranet.ejemplo.lan/" target="_blank" rel="noopener"><span class="pt ok"></span>Intranet</a>
+    </div>
+  </div>
 </div>
-</section>
-<section style="--capa: #d6336c">
-<h2>Core · siempre encendida</h2>
-<div class="tarjetas">
-  <article class="tarjeta" id="h-vip">
-    <div class="cab">
-      <svg><use href="#i-vip"/></svg>
-      <span class="punto ok" title="en marcha"></span>
-      <span class="nombre">VIP DNS</span>
-      <span class="tipo">vip</span>
-    </div>
-    <div class="ips priv">10.99.0.2</div>
-    <div class="grupo">Ocio</div>
-    <div class="chips">
-      <span class="chip" title="10.99.0.2:25565"><span class="punto ok"></span>Juego</span>
-    </div>
-    <div class="pie-tarjeta">IP virtual</div>
-  </article>
-  <article class="tarjeta" id="h-nodo1">
-    <div class="cab">
-      <svg><use href="#i-servidor"/></svg>
-      <span class="punto ok" title="en marcha"></span>
-      <span class="nombre">Nodo 1</span>
-      <span class="tipo">linux</span>
-    </div>
-    <div class="rol">DNS, proxy y monitorización</div>
-    <div class="ips priv">10.99.0.10</div>
-    <dl>
-      <dt>Equipo</dt><dd>Fabricante Mini-PC 1</dd>
-      <dt>CPU</dt><dd>CPU sintética 4C · 4 núcleos</dd>
-      <dt>Sistema</dt><dd>Debian GNU/Linux 13 (trixie) · 6.12.0-1-amd64</dd>
-      <dt>Almacén</dt><dd>740 GB · 46 % usado</dd>
-    </dl>
-    <div class="medidores">
-      <div class="medidor"><div class="etq"><span>RAM</span><span>75 % de 16.0 GB</span></div><div class="barra"><i style="width: 75%"></i></div></div>
-      <div class="medidor"><div class="etq"><span>Disco</span><span>50 % de 240 GB</span></div><div class="barra"><i style="width: 50%"></i></div></div>
-      <div class="medidor"><div class="etq"><span>Temp.</span><span>52 °C</span></div><div class="barra"><i style="width: 52%"></i></div></div>
-      <div class="medidor"><div class="etq"><span>Carga</span><span>0.80 / 4</span></div><div class="barra"><i style="width: 20%"></i></div></div>
-    </div>
-    <div class="grupo">Red core</div>
-    <div class="chips">
-      <span class="chip" title="pihole/pihole:latest"><span class="punto sin"></span>Pi-hole</span>
-    </div>
-    <div class="grupo">Monitorización</div>
-    <div class="chips">
-      <span class="chip" title="grafana/grafana-oss:13"><span class="punto sin"></span>ejm-grafana</span>
-      <span class="chip" title="prom/prometheus:v3"><span class="punto sin"></span>ejm-prometheus</span>
-    </div>
-    <div class="pie-tarjeta">3 contenedores · ≈ 12 W</div>
-  </article>
-</div>
-</section>
-<section style="--capa: #1c7ed6">
-<h2>Servicios</h2>
-<div class="tarjetas">
-  <article class="tarjeta" id="h-nodo2">
-    <div class="cab">
-      <svg><use href="#i-servidor"/></svg>
-      <span class="punto ok" title="en marcha"></span>
-      <span class="nombre">nodo2</span>
-      <span class="tipo">omv</span>
-    </div>
-    <div class="rol">Ficheros y paneles</div>
-    <div class="ips priv">10.99.0.11</div>
-    <dl>
-      <dt>Equipo</dt><dd>Placas SA B-100</dd>
-      <dt>CPU</dt><dd>CPU de 2 núcleos (declarada) · 2 núcleos</dd>
-      <dt>Discos</dt><dd>SSD 250 GB (sistema) · HDD 4 TB (datos)</dd>
-      <dt>Almacén</dt><dd>4.0 TB · 75 % usado</dd>
-    </dl>
-    <div class="medidores">
-      <div class="medidor aviso"><div class="etq"><span>RAM</span><span>94 % de 8.0 GB</span></div><div class="barra"><i style="width: 94%"></i></div></div>
-      <div class="medidor aviso"><div class="etq"><span>Temp.</span><span>81 °C</span></div><div class="barra"><i style="width: 81%"></i></div></div>
-      <div class="medidor aviso"><div class="etq"><span>Carga</span><span>1.90 / 2</span></div><div class="barra"><i style="width: 95%"></i></div></div>
-    </div>
-    <div class="grupo">Panel y gestión</div>
-    <div class="chips">
-      <a class="chip" href="https://panel.ejemplo.lan/" target="_blank" rel="noopener" title="http://10.99.0.11:8000"><span class="punto ok"></span>Panel nodo2</a>
-    </div>
-    <div class="grupo">Monitorización</div>
-    <div class="chips">
-      <span class="chip" title="prom/node-exporter"><span class="punto sin"></span>node-exporter</span>
-    </div>
-    <div class="grupo">Almacén</div>
-    <div class="chips">
-      <span class="chip" title="10.99.0.11:445"><span class="punto sin"></span>Ficheros</span>
-    </div>
-    <div class="grupo">Otros</div>
-    <div class="chips">
-      <span class="chip" title="ejemplo/&lt;panel&gt;:1"><span class="punto sin"></span>panel</span>
-    </div>
-    <div class="pie-tarjeta">2 contenedores · ≈ 25 W · se puede apagar sin perder la red</div>
-  </article>
-  <article class="tarjeta" id="h-dc1">
-    <div class="cab">
-      <svg><use href="#i-windows"/></svg>
-      <span class="punto sin" title="sin sonda"></span>
-      <span class="nombre">dc1</span>
-      <span class="tipo">windows</span>
-    </div>
-    <div class="ips priv">10.99.0.31</div>
-  </article>
-</div>
-</section>
-<section style="--capa: #2b8a3e">
-<h2>Almacén</h2>
-<div class="tarjetas">
-  <article class="tarjeta" id="h-nas1">
-    <div class="cab">
-      <svg><use href="#i-nas"/></svg>
-      <span class="punto ok" title="en marcha"></span>
-      <span class="nombre">NAS</span>
-      <span class="tipo">synology</span>
-    </div>
-    <div class="ips priv">10.99.0.20</div>
-    <dl>
-      <dt>Equipo</dt><dd>NAS de 4 bahías</dd>
-      <dt>Discos</dt><dd>4 × HDD 4 TB (RAID 5)</dd>
-    </dl>
-    <div class="grupo">Panel y gestión</div>
-    <div class="chips">
-      <a class="chip" href="https://10.99.0.20:5001" target="_blank" rel="noopener" title="https://10.99.0.20:5001"><span class="punto caido"></span>DSM</a>
-    </div>
-  </article>
-</div>
-</section>
-<section style="--capa: #e8590c">
-<h2>Puestos y periféricos</h2>
-<div class="tarjetas">
-  <article class="tarjeta" id="h-puesto1">
-    <div class="cab">
-      <svg><use href="#i-windows"/></svg>
-      <span class="punto caido" title="no responde"></span>
-      <span class="nombre">puesto1</span>
-      <span class="tipo">windows</span>
-    </div>
-    <div class="ips priv">10.99.0.30</div>
-    <dl>
-      <dt>Sistema</dt><dd>Windows 11 Pro</dd>
-    </dl>
-  </article>
-  <article class="tarjeta" id="h-impresora1">
-    <div class="cab">
-      <svg><use href="#i-impresora"/></svg>
-      <span class="punto caido" title="no responde"></span>
-      <span class="nombre">Impresora planta 1</span>
-      <span class="tipo">impresora</span>
-    </div>
-    <div class="ips priv">10.99.0.40</div>
-  </article>
-</div>
-</section>
-<section style="--capa: #e8590c">
-<h2>Webs por nombre</h2>
-<div class="chips">
-  <a class="chip" href="https://intranet.ejemplo.lan/" target="_blank" rel="noopener" title="https://intranet.ejemplo.lan/"><span class="punto ok"></span>Intranet</a>
-</div>
-</section>
-<section class="notas">
-<h2 style="--capa: #0b7285">Cómo encaja</h2>
-<ul>
-  <li>Todo se abre por nombre: el DNS resuelve a la VIP y el proxy reparte.</li>
-</ul>
-</section>
-</main>
+
 <footer>
 Generado por vigia 0.5.8 el 11-12-2026 09:30.
-Equipos, servicios y webs: site.yaml del sitio (y su bloque infografia).
-Estado: Prometheus del sitio (up de node_exporter y windows_exporter, ping y sondas de blackbox).
-Hardware y sistema: node_exporter (DMI, cpu.info, os y uname) y windows_exporter. Medidores: RAM, disco raíz,
-temperatura máxima y carga de 5 min por núcleo. Contenedores: cAdvisor. Gris: sin sonda o sin dato.
+Equipos, servicios y webs: site.yaml del sitio (y su bloque infografia). Estado: Prometheus del sitio (up de
+node_exporter y windows_exporter, ping y sondas de blackbox). Hardware y sistema: node_exporter (DMI, cpu.info, os y
+uname) y windows_exporter. Medidores: RAM, disco raíz, temperatura máxima y carga de 5 min por núcleo. Contenedores:
+cAdvisor. Gris: sin sonda o sin dato.
 </footer>
+
+</div>
 <script>
 (function () {
-  var html = document.documentElement;
-  document.getElementById("b-tema").onclick = function () {
-    html.dataset.tema = html.dataset.tema === "dark" ? "light" : "dark";
+  var b = document.body;
+  var bt = document.getElementById("b-tema");
+  bt.onclick = function () {
+    var oscuro = b.classList.toggle("oscuro");
+    bt.setAttribute("aria-pressed", oscuro ? "true" : "false");
   };
   var bc = document.getElementById("b-compartir");
   if (bc) bc.onclick = function () {
-    document.body.classList.toggle("compartir");
-    document.querySelectorAll("a.chip").forEach(function (a) {
-      if (document.body.classList.contains("compartir")) { a.dataset.href = a.getAttribute("href"); a.removeAttribute("href"); }
-      else if (a.dataset.href) { a.setAttribute("href", a.dataset.href); }
-    });
+    bc.setAttribute("aria-pressed", b.classList.toggle("compartir") ? "true" : "false");
   };
   document.getElementById("b-imprimir").onclick = function () { window.print(); };
 })();

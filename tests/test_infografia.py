@@ -117,7 +117,7 @@ def test_sin_prometheus() -> None:
     m = inf.recoger(None, INSTANTE)
     assert m.fallos == [] and not m.hosts
     html = inf.generar(_site(), m, EXAMPLE)
-    assert html.count('class="tarjeta"') == len(_site().hosts) + len(_site().vips)
+    assert html.count('class="card"') == len(_site().hosts) + len(_site().vips)
     assert 'class="medidores"' not in html
 
 
@@ -173,8 +173,8 @@ def test_datos_declarados_en_la_tarjeta() -> None:
     assert hw["CPU"] == "CPU de 2 núcleos (declarada) · 2 núcleos"  # sin node_cpu_info: lo declarado
     assert hw["Discos"] == "SSD 250 GB (sistema) · HDD 4 TB (datos)"
     assert n2.rol == "Ficheros y paneles"
-    assert n2.pie == ["2 contenedores", "≈ 25 W", "se puede apagar sin perder la red"]
-    assert ("Consumo declarado", "≈ 37 W") in inf._indicadores(s, m)
+    assert n2.pie == ["2 contenedores", "≈ 25 W"] and n2.nota == "se puede apagar sin perder la red"
+    assert ("≈ 37 W", "consumo declarado", "") in inf._indicadores(s, m)
 
 
 def test_clave_imagen() -> None:
@@ -221,7 +221,7 @@ def test_enlaces_del_esquema() -> None:
     s = _site()
     e = inf._esquema(s, inf._secciones(s, inf.recoger(None, INSTANTE)))
     assert len(e.enlaces) == 1 and e.enlaces[0].texto == "NFS · copias"
-    assert " Q" in e.enlaces[0].d  # servicios y almacén comparten fila: arco
+    assert " h8 V" in e.enlaces[0].d  # misma columna: corchete por la derecha
 
 
 def test_compartir_sin_datos_privados() -> None:
@@ -271,8 +271,8 @@ def test_url_de_los_chips() -> None:
 
 def test_medidores_y_avisos() -> None:
     html = _html()
-    assert "75 % de 16.0 GB" in html  # RAM de Nodo 1
-    assert 'class="medidor aviso"' in html  # nodo2: RAM al 94 % y 81 °C
+    assert ">12 / 16 GB<" in html  # RAM de Nodo 1
+    assert '<i class="alto"' in html  # nodo2: RAM al 94 % y 81 °C
 
 
 def test_autocontenido() -> None:
@@ -310,3 +310,14 @@ def test_cli_compartir_aborta_si_hay_fugas(tmp_path: Path, monkeypatch: pytest.M
     )
     assert res.exit_code == 2 and "IP 10.99.0.10" in res.output
     assert not out.exists()
+
+
+def test_misma_clave_sin_guiones_ni_espacios_y_chips_fusionados() -> None:
+    assert inf._en_catalogo("Open WebUI", None) == ("open-webui", ("ia", "Open WebUI"))
+    assert inf._en_catalogo("Pi-hole primaria", None) == ("pihole", ("red", "Pi-hole"))
+    hm = inf.HostMedido(
+        contenedores=[("immich-a", "ghcr.io/immich-app/immich-server:v2"), ("immich-b", "immich:1")]
+    )
+    grupos = dict(inf._grupos(_site(), inf.recoger(None, INSTANTE), "nodo1", hm))
+    assert [c.nombre for c in grupos["Fotos y documentos"]] == ["Immich"]
+    assert grupos["Fotos y documentos"][0].detalle == "ghcr.io/immich-app/immich-server:v2 · immich:1"
