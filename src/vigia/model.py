@@ -839,7 +839,7 @@ class Alerts(Base):
 # --- monitor y sitio --------------------------------------------------------------------------------
 
 DEFAULT_IMAGES: dict[str, str] = {
-    "grafana": "grafana/grafana-oss",
+    "grafana": "grafana/grafana",  # grafana-oss no se publica desde la 13.0.2
     "prometheus": "prom/prometheus",
     "blackbox": "prom/blackbox-exporter",
     "node_exporter": "quay.io/prometheus/node-exporter",

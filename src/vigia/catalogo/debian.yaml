@@ -14,7 +14,7 @@ ejemplos:
   '13': '13'
 ejemplos_imagen: {}
 aviso_version: true
-comprobado: '2026-12-10'
+comprobado: '2026-12-11'
 ciclos:
 - ciclo: '13'
   publicado: '2025-08-09'

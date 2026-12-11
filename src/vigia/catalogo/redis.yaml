@@ -15,7 +15,7 @@ ejemplos_imagen:
   docker.io/library/redis:8: null
   redis:latest: null
 aviso_version: true
-comprobado: '2026-12-10'
+comprobado: '2026-12-11'
 ciclos:
 - ciclo: '8.12'
   publicado: '2026-11-22'

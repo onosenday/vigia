@@ -1,6 +1,9 @@
 # Cambios
 
-## Sin publicar
+## 0.5.9 (2026-12-11)
+
+Al actualizar un sitio: nada cambia en `site.yaml` si no se quiere lo nuevo. Tras `vigia deploy agentes:<host>`, el
+node_exporter se reinicia con `--collector.cpu.info`. `vigia skill` instala la skill nueva.
 
 - **Nuevo**: `vigia infografia`: un HTML autocontenido con indicadores, esquema de capas y una tarjeta por equipo
   (estado, hardware, medidores, servicios y contenedores), sacado de `site.yaml` y del Prometheus del sitio
@@ -13,6 +16,11 @@
 - **Cambio**: `vigia new-site` añade `infografia*.html` al `.gitignore` del sitio.
 - **Cambio**: el node_exporter que despliega vigia activa `--collector.cpu.info` (modelo de CPU). Con
   `gestion: externo`, añadirlo a mano si se quiere el modelo en la infografía.
+- **Cambio**: la imagen de Grafana por defecto pasa a `grafana/grafana`: `grafana/grafana-oss` no publica versiones
+  desde la 13.0.2 (también su `latest`). La plantilla de `new-site` fija `grafana/grafana:13.3.3`. Los sitios que
+  fijen `grafana/grafana-oss:13.0.x` siguen igual, pero la 13.0 pierde el soporte el 09-01-2027: cambiar a
+  `grafana/grafana:13.3.x` (mismos ficheros de branding, comprobado).
+- **Catálogo** refrescado (Traefik 3.8.2, 3.7.22 y 2.11.66).
 
 ## 0.5.8 (2026-12-10)
 

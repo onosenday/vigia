@@ -17,7 +17,7 @@ ejemplos_imagen:
   postgres:16.4-alpine: '16'
   postgres:latest: null
 aviso_version: true
-comprobado: '2026-12-10'
+comprobado: '2026-12-11'
 ciclos:
 - ciclo: '19'
   publicado: '2026-11-19'

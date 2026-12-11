@@ -12,7 +12,7 @@ ejemplos:
   24.10.2: '24.10'
 ejemplos_imagen: {}
 aviso_version: true
-comprobado: '2026-12-10'
+comprobado: '2026-12-11'
 ciclos:
 - ciclo: '27'
   publicado: '2026-12-08'
