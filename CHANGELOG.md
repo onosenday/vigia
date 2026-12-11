@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.5.11 (2026-12-11)
+
+Al actualizar un sitio: nada cambia en `site.yaml` ni en lo desplegado; solo la infografía.
+
+- **Arreglo**: en la infografía, con un nombre de equipo largo la IP y la etiqueta de capa bajan a la línea siguiente
+  de la cabecera de la tarjeta en vez de salirse de ella; un nombre que no cabe solo se corta con «…».
+
 ## 0.5.10 (2026-12-11)
 
 Al actualizar un sitio: nada cambia en `site.yaml` ni en lo desplegado; solo la infografía.
