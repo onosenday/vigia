@@ -973,9 +973,9 @@ class InfoCapa(Base):
 class InfoHost(Base):
     rol: LongText | None = None
     equipo: Text | None = None
-    """Fabricante y modelo, si DMI no lo da (lo medido gana)."""
+    """Fabricante y modelo; gana a lo que da DMI."""
     cpu: Text | None = None
-    """Si node_cpu_info no lo da (lo medido gana)."""
+    """Modelo de CPU, tal cual; gana a node_cpu_info."""
     discos: list[Text] = []
     gpu: Text | None = None
     consumo_w: float | None = Field(default=None, ge=0, le=100_000)

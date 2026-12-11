@@ -341,8 +341,8 @@ def _estado(*vals: float | None) -> str:
 
 
 def _num(v: float) -> str:
-    """Una cifra decimal por debajo de 10 y ninguna por encima, con coma decimal."""
-    return (f"{v:.1f}" if v < 10 else f"{v:.0f}").replace(".", ",")
+    """Una cifra decimal por debajo de 10 (salvo enteros) y ninguna por encima, con coma decimal."""
+    return (f"{v:.1f}" if v < 10 and v != int(v) else f"{v:.0f}").replace(".", ",")
 
 
 _UNIDADES = ("B", "KB", "MB", "GB", "TB", "PB")
@@ -560,12 +560,13 @@ ICONOS = {
 def _tarjeta(s: Site, m: Medidas, h: Host, capas_: dict[str, Capa] | None = None, i: int = 0) -> Tarjeta:
     hm = m.hosts.get(h.display_name, HostMedido())
     ih = s.infografia.hosts.get(h.id) or InfoHost()
-    cpu = hm.cpu or ih.cpu
+    # lo declarado gana: si alguien lo escribe es porque lo quiere así (DMI y cpu.info dan nombres crudos)
+    cpu = ih.cpu or (f"{hm.cpu} · {hm.nucleos} núcleos" if hm.cpu and hm.nucleos else hm.cpu)
     hw = [
         (k, v)
         for k, v in (
-            ("Equipo", hm.equipo or ih.equipo),
-            ("CPU", f"{cpu} · {hm.nucleos} núcleos" if cpu and hm.nucleos else cpu),
+            ("Equipo", ih.equipo or hm.equipo),
+            ("CPU", cpu),
             ("Discos", " · ".join(ih.discos) or None),
             ("GPU", ih.gpu),
             (
@@ -909,11 +910,11 @@ def _vip_con_su_capa(vip: Tarjeta, miembros: list[Tarjeta]) -> Tarjeta:
             nombre = (en_cat[1][1] if en_cat else None) or c.nombre
             previo = red.get(clave)
             if previo is None:
-                red[clave] = Chip(nombre, c.estado, None, m.nombre, "red", None, c.clave)
+                red[clave] = Chip(nombre, c.estado, c.url, m.nombre, "red", c.origen_url, c.clave)
             else:
                 estado = "ok" if "ok" in (previo.estado, c.estado) else previo.estado
                 red[clave] = dataclasses.replace(
-                    previo, estado=estado, detalle=f"{previo.detalle} · {m.nombre}"
+                    previo, estado=estado, detalle=f"{previo.detalle} · {m.nombre}", url=previo.url or c.url
                 )
     grupos = list(vip.grupos)
     if red:
@@ -1039,8 +1040,11 @@ def huecos(s: Site, m: Medidas) -> list[str]:
     servicios = {sv.nombre for sv in s.servicios}
     for _, ts in _secciones(s, m):
         for t in ts:
+            propios = {sv.nombre for sv in s.servicios if sv.host == t.id}
             for _, chips in t.grupos:
                 for c in chips:
+                    if t.tipo == "vip" and c.clave not in propios:
+                        continue  # servicio de un equipo de la capa: su hueco ya sale en ese equipo
                     if c.categoria == "monitorizacion" and _es_propio(s, c.clave):
                         continue
                     if c.origen_url == "ip":

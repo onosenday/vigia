@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.5.10 (2026-12-11)
+
+Al actualizar un sitio: nada cambia en `site.yaml` ni en lo desplegado; solo la infografía.
+
+- **Cambio**: en la infografía, `infografia.hosts.<id>.equipo` y `.cpu` ganan a lo medido (DMI y `node_cpu_info` dan
+  nombres crudos, como «LENOVO 10AAS5B800»); la CPU declarada sale tal cual, sin añadirle los núcleos.
+- **Arreglo**: los servicios de red de la VIP enlazan a la URL del servicio de su equipo, y `--huecos` ya no los
+  repite en la VIP. Un consumo entero sale sin decimales («2 W», no «2,0 W»).
+
 ## 0.5.9 (2026-12-11)
 
 Al actualizar un sitio: nada cambia en `site.yaml` si no se quiere lo nuevo. Tras `vigia deploy agentes:<host>`, el

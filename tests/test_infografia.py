@@ -169,8 +169,8 @@ def test_datos_declarados_en_la_tarjeta() -> None:
     s = _site()
     n2 = inf._tarjeta(s, m, s.get_host("nodo2"))
     hw = dict(n2.hardware)
-    assert hw["Equipo"] == "Placas SA B-100"  # lo medido gana
-    assert hw["CPU"] == "CPU de 2 núcleos (declarada) · 2 núcleos"  # sin node_cpu_info: lo declarado
+    assert hw["Equipo"] == "Placas SA B-100"  # sin declarar: lo medido
+    assert hw["CPU"] == "CPU de 2 núcleos (declarada)"  # declarado: tal cual, sin añadir los núcleos
     assert hw["Discos"] == "SSD 250 GB (sistema) · HDD 4 TB (datos)"
     assert n2.rol == "Ficheros y paneles"
     assert n2.pie == ["2 contenedores", "≈ 25 W"] and n2.nota == "se puede apagar sin perder la red"
@@ -330,3 +330,28 @@ def test_vip_muestra_los_servicios_de_red_de_su_capa() -> None:
     assert [(c.nombre, c.detalle) for c in grupos["Red core"]] == [("Pi-hole", "Nodo 1")]
     assert [c.nombre for c in grupos["Ocio"]] == ["Juego"]
     assert vip.pie == ["IP virtual de Nodo 1"]
+
+
+def test_lo_declarado_gana_a_lo_medido(example_data: dict[str, Any]) -> None:
+    example_data["infografia"]["hosts"]["nodo1"] |= {
+        "equipo": "Mini-PC de la oficina",
+        "cpu": "CPU de 4 núcleos",
+    }
+    s = Site.model_validate(example_data)
+    hw = dict(inf._tarjeta(s, inf.recoger(_prom(), INSTANTE), s.get_host("nodo1")).hardware)
+    assert (hw["Equipo"], hw["CPU"]) == ("Mini-PC de la oficina", "CPU de 4 núcleos")
+
+
+def test_consumo_entero_sin_decimales() -> None:
+    assert (inf._num(2.0), inf._num(2.5), inf._num(14)) == ("2", "2,5", "14")
+
+
+def test_vip_enlaza_y_no_repite_huecos(example_data: dict[str, Any]) -> None:
+    example_data["servicios"].append({"url": "http://10.99.0.10:8081", "nombre": "Pi-hole", "host": "nodo1"})
+    s = Site.model_validate(example_data)
+    m = inf.recoger(_prom(), INSTANTE)
+    vip = next(t for c, ts in inf._secciones(s, m) for t in ts if t.id == "vip")
+    assert dict(vip.grupos)["Red core"][0].url == "http://10.99.0.10:8081"
+    h = inf.huecos(s, m)
+    assert "nodo1 · Pi-hole: enlace por IP; ¿tiene URL por nombre?" in h
+    assert not any(x.startswith("vip · Pi-hole") for x in h)

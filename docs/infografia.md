@@ -24,8 +24,8 @@ La skill `vigia-infografia` (`vigia skill`) guía el proceso: generar, revisar h
 |-------|--------|
 | Equipos, tipo, IPs, VIPs, servicios y webs | `site.yaml` (`hosts`, `vips`, `servicios`, `web`) |
 | Estado del equipo | `up` de node_exporter o windows_exporter y el ping; gris si no hay ninguno |
-| Equipo (fabricante y modelo) | `node_dmi_info` (si el sistema no lo rellena, los de la placa) |
-| CPU | `node_cpu_info{model_name}` (necesita `--collector.cpu.info`, ver abajo) |
+| Equipo (fabricante y modelo) | `infografia.hosts.<id>.equipo`; si no, `node_dmi_info` (si el sistema no lo rellena, los de la placa) |
+| CPU | `infografia.hosts.<id>.cpu`; si no, `node_cpu_info{model_name}` (necesita `--collector.cpu.info`, ver abajo) |
 | Sistema y kernel | `node_os_info`, `node_uname_info`, `windows_os_info` |
 | Medidores | RAM, disco raíz (o `C:`), temperatura máxima y carga de 5 min por núcleo; en color de aviso por encima del 85 % (75 °C) |
 | Almacén | suma de los discos locales (ext4, xfs, btrfs, zfs, f2fs) |
@@ -70,8 +70,8 @@ infografia:
   hosts:
     servidor-1:
       rol: Todo lo que se usa a diario
-      equipo: Mini-PC                  # si DMI no lo da (lo medido gana)
-      cpu: CPU de 4 núcleos            # si node_cpu_info no lo da (lo medido gana)
+      equipo: Mini-PC                  # gana a lo que da DMI
+      cpu: CPU de 4 núcleos            # gana a node_cpu_info (tal cual, sin añadir núcleos)
       discos: ["SSD 250 GB (sistema)", "NVMe 512 GB (datos)"]
       gpu: GPU de 12 GB
       consumo_w: 14

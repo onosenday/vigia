@@ -28,7 +28,8 @@ Agrupa los huecos y propón **un único bloque `infografia:`** para `site.yaml`;
 - **Rol y nota** (`hosts.<id>.rol`, `.nota`): una frase sobre para qué sirve el equipo y, si hace falta, qué pasa
   si se apaga.
 - **Lo que no se mide** (`hosts.<id>.equipo`, `.cpu`, `.discos`, `.gpu`, `.consumo_w`): pregúntaselo al usuario;
-  no lo inventes ni lo saques por SSH sin su OK. Lo medido gana a lo declarado en `equipo` y `cpu`.
+  no lo inventes ni lo saques por SSH sin su OK. Lo declarado en `equipo` y `cpu` gana a lo medido (DMI y
+  cpu.info dan nombres crudos).
 - **Enlaces de los servicios** (`servicios.<nombre>.url`): para cada «enlace por IP» o «sin enlace», pregunta si
   hay una URL por nombre (la del proxy) y ponla. Nunca supongas un dominio.
 - **Categorías** (`servicios.<nombre>.categoria`, `.nombre`): para lo que cae en «otros», propón una de `red`,
